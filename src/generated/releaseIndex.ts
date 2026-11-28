@@ -8,6 +8,38 @@ export interface IndexedReleaseAsset {
 }
 
 export const PUBLISHED_RELEASE_INDEX: Readonly<Record<string, Readonly<Record<string, IndexedReleaseAsset>>>> = {
+  "v1.0.4": {
+    "vaalauras-assets.pak": {
+      "id": 804853895,
+      "size": 33365820,
+      "contentType": "application/octet-stream"
+    },
+    "vaalauras-code-linux-x64.tar.gz": {
+      "id": 804853899,
+      "size": 7779018,
+      "contentType": "application/x-gtar"
+    },
+    "vaalauras-code-win-x64.tar.gz": {
+      "id": 804853902,
+      "size": 8963852,
+      "contentType": "application/x-gtar"
+    },
+    "vaalauras-update-manifest.json": {
+      "id": 804854267,
+      "size": 852,
+      "contentType": "application/json"
+    },
+    "VaalAurasSetup-linux-x86_64.sh": {
+      "id": 804853897,
+      "size": 39853083,
+      "contentType": "application/octet-stream"
+    },
+    "VaalAurasSetup.exe": {
+      "id": 804853891,
+      "size": 84925342,
+      "contentType": "application/x-msdownload"
+    }
+  },
   "v1.0.3": {
     "vaalauras-assets.pak": {
       "id": 804376913,

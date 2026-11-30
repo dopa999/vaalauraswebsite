@@ -11,6 +11,7 @@
     homeDraftButtons: [],
     homeDraftFeatures: [],
     homeDraftImages: { heroImages: [], featureSectionImages: [] },
+    showcaseUploads: 0,
     showcaseIndices: { heroImages: 0, featureSectionImages: 0 },
 
     // Changelog state
@@ -148,7 +149,7 @@
     return '';
   }
 
-  async function uploadCardMediaFile(file) {
+  async function uploadMediaFile(file, showcase) {
     var mime = inferMimeFromFile(file);
     if (!/^(?:video\/(?:mp4|webm)|image\/(?:png|jpeg|webp))$/.test(mime)) {
       throw new Error('Use MP4 (H.264) or WebM video, or PNG, JPG, or WebP image.');
@@ -156,10 +157,10 @@
     if (!file || file.size === 0) {
       throw new Error('Selected file is empty.');
     }
-    if (file.size > 15 * 1024 * 1024) {
-      throw new Error('File is too large. Keep card videos and images under 15 MB.');
+    if (file.size > (showcase ? 10 : 15) * 1024 * 1024) {
+      throw new Error(showcase ? 'Showcase videos can be up to 10 MB each.' : 'File is too large. Keep card videos and images under 15 MB.');
     }
-    var res = await fetch('/api/media', {
+    var res = await fetch(showcase ? '/api/site/media' : '/api/media', {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -258,6 +259,32 @@
     return raw.filter(isSafeIconSource);
   }
 
+  function displayShowcaseMedia(prefix, src) {
+    var image = el(prefix + '-image');
+    var video = el(prefix + '-video');
+    var frame = image.parentElement;
+    var isVideo = isVideoMediaSource(src);
+    var active = isVideo ? video : image;
+    show(image, Boolean(src) && !isVideo);
+    show(video, isVideo);
+    frame.classList.toggle('has-video', isVideo);
+    if (isVideo) {
+      frame.removeAttribute('role');
+      frame.removeAttribute('tabindex');
+    } else {
+      frame.setAttribute('role', 'button');
+      frame.tabIndex = 0;
+    }
+    if (isVideo || !src) image.removeAttribute('src');
+    if (!isVideo && video.hasAttribute('src')) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    if (src && active.getAttribute('src') !== src) active.src = src;
+    return active;
+  }
+
   function initializeSectionImageEditor(prefix, key) {
     var input = el(prefix + '-url');
     var addBtn = el(prefix + '-add');
@@ -265,6 +292,13 @@
     var clear = el(prefix + '-clear');
     var listEl = el(prefix + '-list');
     var status = el(prefix + '-status');
+    var uploading = false;
+
+    function checkLimits(list, imagesToAdd, videosToAdd) {
+      var videoCount = list.filter(function (src) { return isVideoMediaSource(src); }).length;
+      if (videoCount + videosToAdd > 4) throw new Error('Maximum 4 videos per section.');
+      if (list.length - videoCount + imagesToAdd > 12) throw new Error('Maximum 12 screenshots per section.');
+    }
 
     function refresh() {
       var list = Array.isArray(state.homeDraftImages[key]) ? state.homeDraftImages[key] : [];
@@ -273,15 +307,20 @@
         var row = document.createElement('div');
         row.className = 'section-media-item';
 
-        var thumb = document.createElement('img');
-        thumb.alt = 'Screenshot ' + (idx + 1);
-        if (isSafeIconSource(src)) thumb.src = src;
+        var isVideo = isVideoMediaSource(src);
+        var thumb = document.createElement(isVideo ? 'video' : 'img');
+        if (isVideo) {
+          thumb.preload = 'none';
+          thumb.setAttribute('aria-hidden', 'true');
+        } else {
+          thumb.alt = 'Screenshot ' + (idx + 1);
+        }
+        thumb.src = src;
 
         var label = document.createElement('span');
         label.className = 'section-media-item-label';
-        label.textContent = /^data:image\//.test(src)
-          ? 'Screenshot ' + (idx + 1) + ' (uploaded image)'
-          : src;
+        label.textContent = isVideo ? 'Video ' + (idx + 1) + ' · ' + src
+          : /^data:image\//.test(src) ? 'Screenshot ' + (idx + 1) + ' (uploaded image)' : src;
 
         var actions = document.createElement('div');
         actions.className = 'section-media-item-actions';
@@ -311,71 +350,82 @@
           refresh();
         }, idx === list.length - 1);
 
-        mkBtn('\u00d7', 'Remove screenshot', function () {
+        mkBtn('\u00d7', isVideo ? 'Remove video' : 'Remove screenshot', function () {
           list.splice(idx, 1);
-          status.textContent = 'Screenshot removed. Save changes to publish.';
+          status.textContent = 'Media removed. Save changes to publish.';
           refresh();
         }, false);
 
         row.append(thumb, label, actions);
         listEl.appendChild(row);
       });
-      var full = list.length >= 12;
-      addBtn.disabled = full;
-      file.disabled = full;
+      addBtn.disabled = file.disabled = uploading || list.length >= 16;
+      clear.disabled = uploading;
+      listEl.inert = uploading;
     }
 
     addBtn.addEventListener('click', function () {
       var list = state.homeDraftImages[key];
-      if (list.length >= 12) {
-        status.textContent = 'Maximum 12 screenshots per section.';
-        return;
-      }
       var value = (input.value || '').trim();
       if (!value) return;
       if (!isSafeHref(value)) {
         status.textContent = 'Enter a valid https:// URL or /assets/... path.';
         return;
       }
+      var isVideo = isVideoMediaSource(value);
+      try {
+        checkLimits(list, isVideo ? 0 : 1, isVideo ? 1 : 0);
+      } catch (err) {
+        status.textContent = err.message;
+        return;
+      }
       list.push(value);
       input.value = '';
-      status.textContent = 'Screenshot added. Save changes to publish.';
+      status.textContent = 'Media added. Save changes to publish.';
       refresh();
     });
 
     file.addEventListener('change', async function () {
       if (!file.files || file.files.length === 0) return;
       var list = state.homeDraftImages[key];
-      var remaining = 12 - list.length;
-      if (remaining <= 0) {
-        status.textContent = 'Maximum 12 screenshots per section.';
-        file.value = '';
-        return;
-      }
-      file.disabled = true;
-      addBtn.disabled = true;
-      var selected = Array.prototype.slice.call(file.files, 0, remaining);
-      status.textContent = 'Preparing ' + selected.length + ' screenshot' + (selected.length > 1 ? 's' : '') + '...';
+      var selected = Array.from(file.files);
+      file.value = '';
+      var videoFiles = selected.filter(function (item) { return /^video\//.test(inferMimeFromFile(item)); });
+      var saveBtn = el('btn-save-home');
+      if (saveBtn.disabled && !state.showcaseUploads) return;
+      uploading = true;
+      state.showcaseUploads += 1;
+      saveBtn.disabled = true;
+      refresh();
       try {
-        for (var i = 0; i < selected.length; i += 1) {
-          var encoded = await readUploadedSectionImage(selected[i]);
-          list.push(encoded);
+        checkLimits(list, selected.length - videoFiles.length, videoFiles.length);
+        if (videoFiles.some(function (item) { return item.size > 10 * 1024 * 1024; })) {
+          throw new Error('Showcase videos can be up to 10 MB each.');
         }
-        status.textContent = selected.length + ' screenshot' + (selected.length > 1 ? 's' : '') + ' added. Save changes to publish.';
-        refresh();
+        for (var i = 0; i < selected.length; i += 1) {
+          if (!state.homeEditorOpen || list !== state.homeDraftImages[key]) return;
+          var item = selected[i];
+          status.textContent = 'Preparing ' + (i + 1) + ' of ' + selected.length + '…';
+          var src = videoFiles.includes(item)
+            ? (await uploadMediaFile(item, true)).url
+            : await readUploadedSectionImage(item);
+          list.push(src);
+        }
+        status.textContent = 'Media ready. Save changes to publish.';
       } catch (err) {
         status.textContent = err.message;
       } finally {
-        file.disabled = list.length >= 12;
-        addBtn.disabled = list.length >= 12;
-        file.value = '';
+        uploading = false;
+        state.showcaseUploads -= 1;
+        saveBtn.disabled = state.showcaseUploads > 0;
+        refresh();
       }
     });
 
     clear.addEventListener('click', function () {
       state.homeDraftImages[key] = [];
       input.value = '';
-      status.textContent = 'All screenshots removed. Save changes to publish.';
+      status.textContent = 'All media removed. Save changes to publish.';
       refresh();
     });
 
@@ -1148,6 +1198,10 @@
     }
 
     show(el('view-home'), valid === 'home');
+    if (valid !== 'home') {
+      el('home-hero-media-video').pause();
+      el('home-feature-media-video').pause();
+    }
     show(el('view-guide'), valid === 'guide');
     show(el('view-changelog'), valid === 'changelog');
     if (window.VaalEye && typeof window.VaalEye.refresh === 'function') window.VaalEye.refresh();
@@ -1238,12 +1292,11 @@
      ['featureSectionImages', 'featureSectionImageUrl', 'home-feature-media']].forEach(function (entry) {
       var images = getShowcaseImages(home, entry[0], entry[1]);
       var wrap = el(entry[2]);
-      var image = el(entry[2] + '-image');
       var nav = el(entry[2] + '-nav');
       var dots = el(entry[2] + '-dots');
       var counter = el(entry[2] + '-counter');
       if (images.length === 0) {
-        image.removeAttribute('src');
+        displayShowcaseMedia(entry[2], '');
         if (dots) dots.replaceChildren();
         show(wrap, false);
         show(nav, false);
@@ -1252,10 +1305,9 @@
       var idx = state.showcaseIndices[entry[0]] || 0;
       if (idx < 0 || idx >= images.length) idx = 0;
       state.showcaseIndices[entry[0]] = idx;
-      if (image.getAttribute('src') !== images[idx]) {
-        image.src = images[idx];
-      }
+      displayShowcaseMedia(entry[2], images[idx]);
       images.forEach(function (src) {
+        if (isVideoMediaSource(src)) return;
         var pre = new Image();
         pre.decoding = 'async';
         pre.src = src;
@@ -1263,11 +1315,11 @@
       if (dots) {
         dots.replaceChildren();
         if (images.length > 1) {
-          images.forEach(function (_src, dotIndex) {
+          images.forEach(function (src, dotIndex) {
             var dot = document.createElement('button');
             dot.type = 'button';
             dot.className = 'showcase-dot' + (dotIndex === idx ? ' is-active' : '');
-            dot.setAttribute('aria-label', 'Show screenshot ' + (dotIndex + 1));
+            dot.setAttribute('aria-label', 'Show ' + (isVideoMediaSource(src) ? 'video ' : 'screenshot ') + (dotIndex + 1));
             dot.setAttribute('aria-pressed', dotIndex === idx ? 'true' : 'false');
             dot.dataset.index = String(dotIndex);
             dots.appendChild(dot);
@@ -1583,7 +1635,7 @@
         cardMediaUpload.disabled = true;
         cardMediaStatus.textContent = 'Uploading media...';
         try {
-          var uploaded = await uploadCardMediaFile(cardMediaUpload.files[0]);
+          var uploaded = await uploadMediaFile(cardMediaUpload.files[0]);
           f.imageUrl = uploaded.url;
           f.mediaType = uploaded.mediaType;
           cardMediaUrl.value = uploaded.url;
@@ -1734,6 +1786,8 @@
 
   async function saveHome(event) {
     event.preventDefault();
+    var saveBtn = el('btn-save-home');
+    if (saveBtn.disabled) return;
     setHomeError('');
     var homePayload = Object.keys(HOME_FIELDS).reduce(function (result, key) {
       var field = el(HOME_FIELDS[key]);
@@ -1762,7 +1816,6 @@
         discord: el('home-social-discord').value,
       },
     };
-    var saveBtn = el('btn-save-home');
     saveBtn.disabled = true;
     try {
       var data = await apiJson('/api/site', { method: 'PUT', body: JSON.stringify(payload) });
@@ -2011,11 +2064,11 @@
           setTimeout(cleanup, 620);
         }
 
-        image.classList.remove('showcase-enter-next', 'showcase-enter-prev');
+        var active = displayShowcaseMedia(prefix, nextSrc);
+        active.classList.remove('showcase-enter-next', 'showcase-enter-prev');
         frame.classList.remove('is-switching-next', 'is-switching-prev');
-        void image.offsetWidth;
-        image.src = nextSrc;
-        image.classList.add(delta > 0 ? 'showcase-enter-next' : 'showcase-enter-prev');
+        void active.offsetWidth;
+        active.classList.add(delta > 0 ? 'showcase-enter-next' : 'showcase-enter-prev');
         frame.classList.add(delta > 0 ? 'is-switching-next' : 'is-switching-prev');
         clearTimeout(sheenTimer);
         sheenTimer = setTimeout(function () {
@@ -2026,6 +2079,13 @@
       function switchShowcaseImage(nextSrc, nextIndex, total, delta) {
         updateDotsAndCounter(nextIndex, total);
         var myToken = ++switchToken;
+        el(prefix + '-video').pause();
+        if (isVideoMediaSource(nextSrc)) {
+          clearTimeout(heightTimer);
+          el(prefix + '-video').parentElement.style.height = '';
+          runSlideAnimation(nextSrc, delta, 0, 0);
+          return;
+        }
         var loader = new Image();
         loader.decoding = 'async';
         var done = false;
@@ -2094,6 +2154,7 @@
         });
       }
       el(prefix).addEventListener('keydown', function (e) {
+        if (e.target === el(prefix + '-video')) return;
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
         else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
       });
@@ -2104,6 +2165,7 @@
       var frameEl = el(prefix).querySelector('.section-showcase');
       if (frameEl) {
         frameEl.addEventListener('pointerdown', function (e) {
+          if (e.target === el(prefix + '-video')) return;
           if (e.button && e.button !== 0) return;
           swipeStartX = e.clientX;
           swipeStartY = e.clientY;
@@ -2138,6 +2200,7 @@
           }
         });
         frameEl.addEventListener('keydown', function (e) {
+          if (e.target === el(prefix + '-video')) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             e.stopPropagation();
@@ -2343,11 +2406,11 @@
     if (counter) counter.textContent = (idx + 1) + ' / ' + images.length;
     if (dots) {
       dots.replaceChildren();
-      images.forEach(function (_src, dotIndex) {
+      images.forEach(function (src, dotIndex) {
         var dot = document.createElement('button');
         dot.type = 'button';
         dot.className = 'showcase-dot' + (dotIndex === idx ? ' is-active' : '');
-        dot.setAttribute('aria-label', 'Show screenshot ' + (dotIndex + 1));
+        dot.setAttribute('aria-label', 'Show ' + (isVideoMediaSource(src) ? 'video ' : 'screenshot ') + (dotIndex + 1));
         dot.setAttribute('aria-pressed', dotIndex === idx ? 'true' : 'false');
         dot.dataset.index = String(dotIndex);
         dots.appendChild(dot);
@@ -2373,8 +2436,9 @@
     }
 
     var myToken = ++lightboxState.switchToken;
-    var loader = new Image();
-    loader.decoding = 'async';
+    var video = el('lightbox-video');
+    video.pause();
+    var isVideo = isVideoMediaSource(nextSrc);
     var done = false;
     function finish() {
       if (done || myToken !== lightboxState.switchToken) return;
@@ -2399,11 +2463,11 @@
           setTimeout(cleanup, 620);
         }
 
-        image.classList.remove('showcase-enter-next', 'showcase-enter-prev');
+        var active = setLightboxMedia(nextSrc, isVideo);
+        active.classList.remove('showcase-enter-next', 'showcase-enter-prev');
         stage.classList.remove('is-switching-next', 'is-switching-prev');
-        void image.offsetWidth;
-        image.src = nextSrc;
-        image.classList.add(delta > 0 ? 'showcase-enter-next' : 'showcase-enter-prev');
+        void active.offsetWidth;
+        active.classList.add(delta > 0 ? 'showcase-enter-next' : 'showcase-enter-prev');
         stage.classList.add(delta > 0 ? 'is-switching-next' : 'is-switching-prev');
         clearTimeout(lightboxState.sheenTimer);
         lightboxState.sheenTimer = setTimeout(function () {
@@ -2411,6 +2475,9 @@
         }, 640);
       });
     }
+    if (isVideo) { finish(); return; }
+    var loader = new Image();
+    loader.decoding = 'async';
     loader.onload = function () {
       if (typeof loader.decode === 'function') loader.decode().then(finish, finish);
       else finish();
@@ -2452,11 +2519,30 @@
     }
   }
 
+  function setLightboxMedia(src, isVideo) {
+    var image = el('lightbox-image');
+    var video = el('lightbox-video');
+    el('screenshot-lightbox').setAttribute('aria-label', isVideo ? 'Maximized video' : 'Maximized screenshot');
+    show(image, !isVideo);
+    show(video, isVideo);
+    if (isVideo) {
+      image.removeAttribute('src');
+      video.src = src;
+      return video;
+    }
+    if (video.hasAttribute('src')) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    image.src = src;
+    return image;
+  }
+
   function openLightbox(sourceMediaEl, controller) {
     var box = el('screenshot-lightbox');
     var stage = el('lightbox-stage');
     var image = el('lightbox-image');
-    var video = el('lightbox-video');
     var closeBtn = el('lightbox-close');
     if (!box || !stage || !image || !sourceMediaEl) return;
     if (lightboxState.open && !lightboxState.closing) return;
@@ -2479,27 +2565,15 @@
 
     var srcUrl = sourceMediaEl.currentSrc || sourceMediaEl.getAttribute('src') || '';
     var isVideo = sourceMediaEl.tagName === 'VIDEO';
-    if (isVideo && video) {
-      box.setAttribute('aria-label', 'Maximized video');
-      image.classList.add('hidden');
-      image.removeAttribute('src');
-      video.classList.remove('hidden');
-      video.src = srcUrl;
+    var active = setLightboxMedia(srcUrl, isVideo);
+    active.classList.remove('showcase-enter-next', 'showcase-enter-prev');
+    if (isVideo) {
       try {
-        video.currentTime = sourceMediaEl.currentTime || 0;
-        var p = video.play();
+        active.currentTime = sourceMediaEl.currentTime || 0;
+        var p = active.play();
         if (p && typeof p.catch === 'function') p.catch(function () {});
       } catch (_) {}
     } else {
-      box.setAttribute('aria-label', 'Maximized screenshot');
-      if (video) {
-        try { video.pause(); } catch (_) {}
-        video.classList.add('hidden');
-        video.removeAttribute('src');
-        if (typeof video.load === 'function') video.load();
-      }
-      image.classList.remove('hidden');
-      image.src = srcUrl;
       image.alt = sourceMediaEl.alt || 'Maximized screenshot';
     }
     renderLightboxNav();
@@ -2534,6 +2608,8 @@
     if (!box || !stage || !lightboxState.open || lightboxState.closing) return;
 
     lightboxState.closing = true;
+    lightboxState.switchToken += 1;
+    el('lightbox-video').pause();
     box.classList.remove('is-open');
     box.classList.add('is-closing');
 
@@ -2566,7 +2642,8 @@
       lightboxState.sourceEl = null;
       lightboxState.controller = null;
       if (restoreFocusEl && document.body.contains(restoreFocusEl)) {
-        var focusTarget = restoreFocusEl.closest('.section-showcase') || restoreFocusEl;
+        var frame = restoreFocusEl.closest('.section-showcase');
+        var focusTarget = frame ? (frame.classList.contains('has-video') ? frame.parentElement : frame) : restoreFocusEl;
         if (typeof focusTarget.focus === 'function') {
           try { focusTarget.focus({ preventScroll: true }); } catch (_) {}
         }
@@ -2610,6 +2687,7 @@
     window.addEventListener('keydown', function (e) {
       if (!lightboxState.open) return;
       if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+      else if (e.target === el('lightbox-video')) return;
       else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1, false); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1, false); }
     });

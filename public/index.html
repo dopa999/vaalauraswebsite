@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/styles.css?v=20261128-1" />
+    <link rel="stylesheet" href="/styles.css?v=20261130-1" />
   </head>
   <body>
     <header class="topbar">
@@ -71,15 +71,15 @@
           <p class="hero-subline" id="hero-subline"></p>
           <div class="hero-buttons" id="hero-buttons"></div>
           <div class="section-kicker hero-footnote"><span id="home-hero-footnote">BUILT FOR YOUR BUILD</span></div>
-          <div id="home-hero-media" class="showcase-carousel hero-showcase hidden" tabindex="0" aria-label="Hero screenshots">
-            <figure class="section-showcase" role="button" tabindex="0" aria-label="Maximize hero screenshot"><img id="home-hero-media-image" alt="VaalAuras hero showcase" decoding="async" /><span class="showcase-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></figure>
-            <div id="home-hero-media-nav" class="showcase-nav hidden" aria-label="Cycle hero screenshots">
-              <button type="button" id="home-hero-media-prev" class="showcase-arrow" aria-label="Previous screenshot" title="Previous screenshot">
+          <div id="home-hero-media" class="showcase-carousel hero-showcase hidden" tabindex="0" aria-label="Hero showcase">
+            <figure class="section-showcase" role="button" tabindex="0" aria-label="Maximize hero screenshot"><img id="home-hero-media-image" alt="VaalAuras hero showcase" decoding="async" /><video id="home-hero-media-video" class="hidden" controls playsinline preload="metadata" aria-label="Hero showcase video"></video><span class="showcase-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></figure>
+            <div id="home-hero-media-nav" class="showcase-nav hidden" aria-label="Cycle hero media">
+              <button type="button" id="home-hero-media-prev" class="showcase-arrow" aria-label="Previous slide" title="Previous slide">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
-              <div id="home-hero-media-dots" class="showcase-dots" aria-label="Choose hero screenshot"></div>
+              <div id="home-hero-media-dots" class="showcase-dots" aria-label="Choose hero media"></div>
               <span id="home-hero-media-counter" class="showcase-counter tabular-nums" aria-live="polite">1 / 1</span>
-              <button type="button" id="home-hero-media-next" class="showcase-arrow" aria-label="Next screenshot" title="Next screenshot">
+              <button type="button" id="home-hero-media-next" class="showcase-arrow" aria-label="Next slide" title="Next slide">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
               </button>
             </div>
@@ -91,15 +91,15 @@
           <div class="section-kicker"><span id="home-section-kicker"></span></div>
           <h2 class="home-section-title"><span id="home-section-title"></span> <em id="home-section-highlight"></em></h2>
           <p class="home-section-intro" id="home-section-intro"></p>
-          <div id="home-feature-media" class="showcase-carousel feature-showcase hidden" tabindex="0" aria-label="Feature screenshots">
-            <figure class="section-showcase" role="button" tabindex="0" aria-label="Maximize feature screenshot"><img id="home-feature-media-image" alt="VaalAuras feature showcase" decoding="async" /><span class="showcase-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></figure>
-            <div id="home-feature-media-nav" class="showcase-nav hidden" aria-label="Cycle feature screenshots">
-              <button type="button" id="home-feature-media-prev" class="showcase-arrow" aria-label="Previous screenshot" title="Previous screenshot">
+          <div id="home-feature-media" class="showcase-carousel feature-showcase hidden" tabindex="0" aria-label="Feature showcase">
+            <figure class="section-showcase" role="button" tabindex="0" aria-label="Maximize feature screenshot"><img id="home-feature-media-image" alt="VaalAuras feature showcase" decoding="async" /><video id="home-feature-media-video" class="hidden" controls playsinline preload="metadata" aria-label="Feature showcase video"></video><span class="showcase-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></figure>
+            <div id="home-feature-media-nav" class="showcase-nav hidden" aria-label="Cycle feature media">
+              <button type="button" id="home-feature-media-prev" class="showcase-arrow" aria-label="Previous slide" title="Previous slide">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
-              <div id="home-feature-media-dots" class="showcase-dots" aria-label="Choose feature screenshot"></div>
+              <div id="home-feature-media-dots" class="showcase-dots" aria-label="Choose feature media"></div>
               <span id="home-feature-media-counter" class="showcase-counter tabular-nums" aria-live="polite">1 / 1</span>
-              <button type="button" id="home-feature-media-next" class="showcase-arrow" aria-label="Next screenshot" title="Next screenshot">
+              <button type="button" id="home-feature-media-next" class="showcase-arrow" aria-label="Next slide" title="Next slide">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
               </button>
             </div>
@@ -146,14 +146,14 @@
             <div class="field-group"><label for="home-wordmark-url" class="field-label">Wordmark image URL</label><input id="home-wordmark-url" class="text-input" type="text" maxlength="2048" /></div>
             <div class="field-group"><label for="home-footnote" class="field-label">Hero bottom caption</label><input id="home-footnote" class="text-input" maxlength="180" /></div>
             <div class="field-group section-media-editor">
-              <label for="home-hero-media-url" class="field-label">Screenshots below hero caption (optional, up to 12)</label>
+              <label for="home-hero-media-url" class="field-label">Showcase below hero caption</label>
               <div class="section-media-url-row">
                 <input id="home-hero-media-url" type="text" class="text-input" maxlength="2048" placeholder="https://... or /assets/hero.png" />
                 <button type="button" id="home-hero-media-add" class="btn btn-outline btn-sm">+ Add URL</button>
               </div>
-              <div class="section-media-controls"><input id="home-hero-media-upload" type="file" multiple class="text-input" accept="image/png,image/jpeg,image/webp" aria-label="Upload hero section screenshots" /><button type="button" id="home-hero-media-clear" class="btn btn-ghost btn-sm">Remove all</button></div>
+              <div class="section-media-controls"><input id="home-hero-media-upload" type="file" multiple class="text-input" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,.mp4,.webm" aria-label="Upload hero screenshots or videos" /><button type="button" id="home-hero-media-clear" class="btn btn-ghost btn-sm">Remove all</button></div>
               <div id="home-hero-media-list" class="section-media-list"></div>
-              <p id="home-hero-media-status" class="field-hint">Add image URLs or upload PNG, JPG, or WebP files. Visitors cycle through multiple screenshots with the left/right arrows.</p>
+              <p id="home-hero-media-status" class="field-hint" role="status">Add up to 12 screenshots and 4 videos per showcase. Upload PNG, JPG, or WebP images, or MP4 or WebM videos up to 10 MB each.</p>
             </div>
             <div class="editor-subheading">Feature section</div>
             <div class="field-group"><label for="home-section-kicker-input" class="field-label">Section caption</label><input id="home-section-kicker-input" class="text-input" maxlength="180" /></div>
@@ -163,14 +163,14 @@
             </div>
             <div class="field-group"><label for="home-section-intro-input" class="field-label">Section description</label><textarea id="home-section-intro-input" class="text-input textarea-input" maxlength="800" rows="3"></textarea></div>
             <div class="field-group section-media-editor">
-              <label for="home-feature-media-url" class="field-label">Screenshots below feature section description (optional, up to 12)</label>
+              <label for="home-feature-media-url" class="field-label">Showcase below feature section description</label>
               <div class="section-media-url-row">
                 <input id="home-feature-media-url" type="text" class="text-input" maxlength="2048" placeholder="https://... or /assets/features.png" />
                 <button type="button" id="home-feature-media-add" class="btn btn-outline btn-sm">+ Add URL</button>
               </div>
-              <div class="section-media-controls"><input id="home-feature-media-upload" type="file" multiple class="text-input" accept="image/png,image/jpeg,image/webp" aria-label="Upload feature section screenshots" /><button type="button" id="home-feature-media-clear" class="btn btn-ghost btn-sm">Remove all</button></div>
+              <div class="section-media-controls"><input id="home-feature-media-upload" type="file" multiple class="text-input" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,.mp4,.webm" aria-label="Upload feature screenshots or videos" /><button type="button" id="home-feature-media-clear" class="btn btn-ghost btn-sm">Remove all</button></div>
               <div id="home-feature-media-list" class="section-media-list"></div>
-              <p id="home-feature-media-status" class="field-hint">Add image URLs or upload PNG, JPG, or WebP files. Visitors cycle through multiple screenshots with the left/right arrows.</p>
+              <p id="home-feature-media-status" class="field-hint" role="status">Add up to 12 screenshots and 4 videos per showcase. Upload PNG, JPG, or WebP images, or MP4 or WebM videos up to 10 MB each.</p>
             </div>
             <div class="field-group"><span class="field-label">Feature cards (drag-free reorder with arrows, up to 8)</span><div id="home-feature-editor" class="feature-editor-list"></div><button type="button" id="btn-add-feature" class="btn btn-outline btn-sm">+ Add feature card</button></div>
             <div class="editor-subheading">Bottom call-to-action</div>
@@ -484,7 +484,7 @@
     <!-- Screenshot lightbox -->
     <div id="screenshot-lightbox" class="screenshot-lightbox hidden" role="dialog" aria-modal="true" aria-label="Maximized screenshot" aria-hidden="true">
       <div id="lightbox-backdrop" class="lightbox-backdrop"></div>
-      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close maximized screenshot">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Close maximized media">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
         <span>Close</span>
       </button>
@@ -493,13 +493,13 @@
           <img id="lightbox-image" class="lightbox-image" alt="Maximized screenshot" />
           <video id="lightbox-video" class="lightbox-image hidden" controls loop playsinline></video>
         </figure>
-        <div id="lightbox-nav" class="showcase-nav lightbox-nav hidden" aria-label="Cycle maximized screenshots">
-          <button type="button" id="lightbox-prev" class="showcase-arrow" aria-label="Previous screenshot" title="Previous screenshot">
+        <div id="lightbox-nav" class="showcase-nav lightbox-nav hidden" aria-label="Cycle maximized media">
+          <button type="button" id="lightbox-prev" class="showcase-arrow" aria-label="Previous slide" title="Previous slide">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
-          <div id="lightbox-dots" class="showcase-dots" aria-label="Choose screenshot"></div>
+          <div id="lightbox-dots" class="showcase-dots" aria-label="Choose media"></div>
           <span id="lightbox-counter" class="showcase-counter tabular-nums" aria-live="polite">1 / 1</span>
-          <button type="button" id="lightbox-next" class="showcase-arrow" aria-label="Next screenshot" title="Next screenshot">
+          <button type="button" id="lightbox-next" class="showcase-arrow" aria-label="Next slide" title="Next slide">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         </div>
@@ -507,6 +507,6 @@
     </div>
 
     <script src="/eye-animation.js?v=20261127-2"></script>
-    <script src="/app.js?v=20261128-1"></script>
+    <script src="/app.js?v=20261130-1"></script>
   </body>
 </html>

@@ -3,11 +3,16 @@ import assert from 'node:assert/strict';
 import { handleApiRequest, type WorkerEnv, type KVNamespaceLike } from '../../worker';
 
 function makeKv(): KVNamespaceLike {
-  const map = new Map<string, string>();
+  const map = new Map<string, string | ArrayBuffer>();
+  function get(key: string): Promise<string | null>;
+  function get(key: string, type: 'arrayBuffer'): Promise<ArrayBuffer | null>;
+  async function get(key: string, type?: 'arrayBuffer') {
+    const value = map.get(key);
+    if (type === 'arrayBuffer') return value instanceof ArrayBuffer ? value : null;
+    return typeof value === 'string' ? value : null;
+  }
   return {
-    async get(k) {
-      return map.get(k) ?? null;
-    },
+    get,
     async put(k, v) {
       map.set(k, v);
     },
@@ -171,4 +176,47 @@ test('media upload requires developer, validates format signatures, and supports
   assert.equal(partial.status, 206);
   assert.equal(partial.headers.get('content-range'), `bytes 4-7/${mp4Bytes.byteLength}`);
   assert.deepEqual(new Uint8Array(await partial.arrayBuffer()), mp4Bytes.subarray(4, 8));
+});
+
+test('homepage showcases accept four videos, with each upload capped at 10 MB', async () => {
+  const e = env();
+  const cookie = await login(e);
+  const limit = 10 * 1024 * 1024;
+  const bytes = new Uint8Array(limit + 1);
+  bytes.set([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+  function upload(body: Uint8Array, contentType = 'video/mp4') {
+    return handleApiRequest(new Request('https://site.test/api/site/media', {
+      method: 'POST',
+      headers: { cookie, 'X-Requested-With': 'VaalAuras', 'Content-Type': contentType },
+      body,
+    }), e);
+  }
+  assert.equal((await upload(bytes))?.status, 413);
+  assert.equal((await upload(bytes.subarray(0, 24), 'image/png'))?.status, 400);
+
+  const urls: string[] = [];
+  for (const size of [limit, 24, 24, 24]) {
+    const response = (await upload(bytes.subarray(0, size)))!;
+    assert.equal(response.status, 201);
+    urls.push((await response.json()).url);
+  }
+  const head = await handleApiRequest(new Request('https://site.test' + urls[0], { method: 'HEAD' }), e);
+  assert.equal(head?.headers.get('content-length'), String(limit));
+  const partial = await handleApiRequest(new Request('https://site.test' + urls[0], {
+    headers: { Range: 'bytes=4-7' },
+  }), e);
+  assert.equal(partial?.status, 206);
+  assert.equal(await partial.text(), 'ftyp');
+
+  const heroImages = [...urls, '/assets/previous.png'];
+  function save(images: string[]) {
+    const body = JSON.stringify({ title: 'VaalAuras', home: { heroImages: images } });
+    return handleApiRequest(req('/api/site', { method: 'PUT', body, cookie }), e);
+  }
+  assert.equal((await save([...heroImages, 'https://example.com/fifth.webm']))?.status, 400);
+  assert.equal((await save(heroImages))?.status, 200);
+  const loaded = (await handleApiRequest(req('/api/site'), e))!;
+  const { site } = await loaded.json();
+  assert.deepEqual(site.home.heroImages, heroImages);
+  assert.equal(site.home.heroImageUrl, '/assets/previous.png');
 });

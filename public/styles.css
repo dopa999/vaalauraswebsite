@@ -1572,7 +1572,16 @@ body::after {
 .showcase-carousel .section-showcase.is-switching-prev::after {
   animation: showcase-sheen-prev 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.section-showcase img {
+.section-showcase.has-video {
+  cursor: default;
+}
+.section-showcase.has-video .showcase-zoom-hint {
+  display: none;
+}
+.section-showcase video {
+  aspect-ratio: 16 / 9;
+}
+.section-showcase :is(img, video) {
   position: relative;
   z-index: 2;
   display: block;
@@ -1757,7 +1766,7 @@ body::after {
   border-radius: 6px;
   background: #100c0d;
 }
-.section-media-item img {
+.section-media-item :is(img, video) {
   width: 84px;
   height: 48px;
   object-fit: cover;

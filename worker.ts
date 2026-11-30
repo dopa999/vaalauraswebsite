@@ -17,7 +17,8 @@ import type { ChangelogPost, GuideArticle, SiteSettings } from './src/types';
 
 export interface KVNamespaceLike {
   get(key: string): Promise<string | null>;
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  get(key: string, type: 'arrayBuffer'): Promise<ArrayBuffer | null>;
+  put(key: string, value: string | ArrayBuffer, options?: { expirationTtl?: number }): Promise<void>;
 }
 
 export interface AssetsBindingLike {
@@ -41,8 +42,10 @@ const SITE_KV_KEY = 'content:site:v1';
 const CHANGELOG_KV_KEY = 'content:changelogs:v1';
 const GUIDE_KV_KEY = 'content:guides:v1';
 const MEDIA_KV_PREFIX = 'media:v1:';
+const SHOWCASE_VIDEO_KV_PREFIX = 'media:showcase:v1:';
 const MAX_CONTENT_ITEMS = 100;
 const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
+const MAX_SHOWCASE_VIDEO_BYTES = 10 * 1024 * 1024;
 
 const DEFAULT_RELEASES_REPO = 'MayuzumiSayaka/cucky';
 const RELEASE_TAG_RE = /^v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9._-]+)?$/;
@@ -343,13 +346,13 @@ function uint8ToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-function base64ToUint8(b64: string): Uint8Array {
+function base64ToArrayBuffer(b64: string): ArrayBuffer {
   const binary = atob(b64);
   const out = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
     out[i] = binary.charCodeAt(i);
   }
-  return out;
+  return out.buffer;
 }
 
 function matchesMediaSignature(bytes: Uint8Array, mime: string): boolean {
@@ -799,15 +802,19 @@ export async function handleApiRequest(
     return jsonResponse({ article, articles });
   }
 
-  /* ---- Uploaded Card Media (MP4, WebM, PNG, JPEG, WebP) ---- */
+  /* ---- Uploaded media ---- */
 
-  if (method === 'POST' && pathname === '/api/media') {
+  const showcaseUpload = pathname === '/api/site/media';
+  if (method === 'POST' && (pathname === '/api/media' || showcaseUpload)) {
     const denied = await requireDeveloper(request, env);
     if (denied) return denied;
     if (!env.CONTENT_KV) return jsonResponse({ error: KV_MISSING_ERROR }, 503);
 
     const rawMime = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    const spec = ALLOWED_MEDIA_TYPES[rawMime];
+    const spec = Object.hasOwn(ALLOWED_MEDIA_TYPES, rawMime) ? ALLOWED_MEDIA_TYPES[rawMime] : undefined;
+    if (showcaseUpload && spec?.mediaType !== 'video') {
+      return jsonResponse({ error: 'Upload an MP4 or WebM video.' }, 400);
+    }
     if (!spec) {
       return jsonResponse(
         { error: 'Unsupported format. Upload an MP4 or WebM video, or a PNG, JPG, or WebP image.' },
@@ -815,24 +822,27 @@ export async function handleApiRequest(
       );
     }
 
+    const limit = showcaseUpload ? MAX_SHOWCASE_VIDEO_BYTES : MAX_MEDIA_BYTES;
+    const sizeError = showcaseUpload ? 'Showcase videos can be up to 10 MB each.' : 'File too large. Keep uploaded videos and images under 15 MB.';
     const declaredLength = Number(request.headers.get('content-length') || '0');
-    if (declaredLength > MAX_MEDIA_BYTES) {
-      return jsonResponse({ error: 'File too large. Keep uploaded videos and images under 15 MB.' }, 413);
+    if (declaredLength > limit) {
+      return jsonResponse({ error: sizeError }, 413);
     }
 
-    let bytes: Uint8Array;
+    let data: ArrayBuffer;
     try {
-      bytes = new Uint8Array(await request.arrayBuffer());
+      data = await request.arrayBuffer();
     } catch {
       return jsonResponse({ error: 'Could not read uploaded file.' }, 400);
     }
 
-    if (bytes.byteLength === 0) {
+    if (data.byteLength === 0) {
       return jsonResponse({ error: 'Uploaded file is empty.' }, 400);
     }
-    if (bytes.byteLength > MAX_MEDIA_BYTES) {
-      return jsonResponse({ error: 'File too large. Keep uploaded videos and images under 15 MB.' }, 413);
+    if (data.byteLength > limit) {
+      return jsonResponse({ error: sizeError }, 413);
     }
+    const bytes = new Uint8Array(data);
     if (!matchesMediaSignature(bytes, rawMime)) {
       return jsonResponse(
         { error: 'File contents do not match the selected format. Try re-exporting as MP4 (H.264) or WebM.' },
@@ -841,12 +851,16 @@ export async function handleApiRequest(
     }
 
     const id = `med-${randomHex(10)}.${spec.ext}`;
-    const payload = JSON.stringify({ contentType: rawMime, data: uint8ToBase64(bytes) });
-    await env.CONTENT_KV.put(`${MEDIA_KV_PREFIX}${id}`, payload);
+    if (showcaseUpload) {
+      await env.CONTENT_KV.put(`${SHOWCASE_VIDEO_KV_PREFIX}${id}`, data);
+    } else {
+      const payload = JSON.stringify({ contentType: rawMime, data: uint8ToBase64(bytes) });
+      await env.CONTENT_KV.put(`${MEDIA_KV_PREFIX}${id}`, payload);
+    }
     return jsonResponse(
       {
         ok: true,
-        url: `/api/media/${id}`,
+        url: `${pathname}/${id}`,
         mediaType: spec.mediaType,
         contentType: rawMime,
         size: bytes.byteLength,
@@ -855,23 +869,35 @@ export async function handleApiRequest(
     );
   }
 
-  const mediaMatch = pathname.match(/^\/api\/media\/(med-[a-f0-9]{16,32}\.(?:mp4|webm|png|jpg|webp))$/);
+  const mediaMatch = pathname.match(/^\/api\/(site\/)?media\/(med-[a-f0-9]{16,32}\.(mp4|webm|png|jpg|webp))$/);
   if (mediaMatch && (method === 'GET' || method === 'HEAD')) {
     if (!env.CONTENT_KV) return new Response('Not Found', { status: 404 });
-    const raw = await env.CONTENT_KV.get(`${MEDIA_KV_PREFIX}${mediaMatch[1]}`);
-    if (!raw) return new Response('Not Found', { status: 404 });
 
-    let stored: { contentType?: string; data?: string } | null = null;
-    try {
-      stored = JSON.parse(raw) as { contentType?: string; data?: string };
-    } catch {
-      return new Response('Not Found', { status: 404 });
-    }
-    if (!stored || typeof stored.data !== 'string' || typeof stored.contentType !== 'string' || !ALLOWED_MEDIA_TYPES[stored.contentType]) {
-      return new Response('Not Found', { status: 404 });
+    const [, showcase, id, extension] = mediaMatch;
+    let bytes: ArrayBuffer;
+    let contentType: string;
+    if (showcase) {
+      if (extension !== 'mp4' && extension !== 'webm') return new Response('Not Found', { status: 404 });
+      const raw = await env.CONTENT_KV.get(`${SHOWCASE_VIDEO_KV_PREFIX}${id}`, 'arrayBuffer');
+      if (!raw) return new Response('Not Found', { status: 404 });
+      bytes = raw;
+      contentType = `video/${extension}`;
+    } else {
+      const raw = await env.CONTENT_KV.get(`${MEDIA_KV_PREFIX}${id}`);
+      if (!raw) return new Response('Not Found', { status: 404 });
+      let stored: { contentType?: string; data?: string } | null;
+      try {
+        stored = JSON.parse(raw);
+      } catch {
+        return new Response('Not Found', { status: 404 });
+      }
+      if (!stored || typeof stored.data !== 'string' || typeof stored.contentType !== 'string' || !Object.hasOwn(ALLOWED_MEDIA_TYPES, stored.contentType)) {
+        return new Response('Not Found', { status: 404 });
+      }
+      bytes = base64ToArrayBuffer(stored.data);
+      contentType = stored.contentType;
     }
 
-    const bytes = base64ToUint8(stored.data);
     const total = bytes.byteLength;
     const range = parseByteRange(request.headers.get('range'), total);
     if (range === 'invalid') {
@@ -882,12 +908,11 @@ export async function handleApiRequest(
     }
 
     if (range) {
-      const slice = bytes.subarray(range.start, range.end + 1);
-      return new Response(method === 'HEAD' ? null : (slice.buffer.slice(slice.byteOffset, slice.byteOffset + slice.byteLength) as ArrayBuffer), {
+      return new Response(method === 'HEAD' ? null : bytes.slice(range.start, range.end + 1), {
         status: 206,
         headers: {
-          'Content-Type': stored.contentType,
-          'Content-Length': String(slice.byteLength),
+          'Content-Type': contentType,
+          'Content-Length': String(range.end - range.start + 1),
           'Content-Range': `bytes ${range.start}-${range.end}/${total}`,
           'Accept-Ranges': 'bytes',
           'Cache-Control': 'public, max-age=31536000, immutable',
@@ -896,10 +921,10 @@ export async function handleApiRequest(
       });
     }
 
-    return new Response(method === 'HEAD' ? null : (bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer), {
+    return new Response(method === 'HEAD' ? null : bytes, {
       status: 200,
       headers: {
-        'Content-Type': stored.contentType,
+        'Content-Type': contentType,
         'Content-Length': String(total),
         'Accept-Ranges': 'bytes',
         'Cache-Control': 'public, max-age=31536000, immutable',

@@ -48,6 +48,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 
 export const MAX_HOME_BUTTONS = 8;
 export const MAX_SECTION_IMAGES = 12;
+export const MAX_SECTION_VIDEOS = 4;
 
 /** Accepts absolute http(s) URLs or site-relative paths ("/files/app.zip"). Returns normalized string or null. */
 export function normalizeLinkUrl(raw: unknown): string | null {
@@ -129,19 +130,27 @@ export function validateSiteInput(
       : typeof rawHome[singleKey] === 'string' && rawHome[singleKey].trim()
         ? [rawHome[singleKey]]
         : [];
-    if (rawList.length > MAX_SECTION_IMAGES) {
-      return { ok: false, error: `Maximum ${MAX_SECTION_IMAGES} screenshots per section.` };
+    if (rawList.length > MAX_SECTION_IMAGES + MAX_SECTION_VIDEOS) {
+      return { ok: false, error: 'Maximum 12 screenshots and 4 videos per section.' };
     }
-    const validatedImages: string[] = [];
+    const media: string[] = [];
+    const images: string[] = [];
+    let videos = 0;
     for (const item of rawList) {
       const normalized = normalizeSectionImage(item);
       if (normalized === null) {
-        return { ok: false, error: `Invalid ${arrayKey}. Use an image URL or upload a PNG, JPG, or WebP.` };
+        return { ok: false, error: 'Use an image or video URL, or upload PNG, JPG, WebP, MP4, or WebM.' };
       }
-      if (normalized) validatedImages.push(normalized);
+      if (!normalized) continue;
+      media.push(normalized);
+      if (/\.(?:mp4|webm|m4v)(?:[?#]|$)/i.test(normalized)) videos += 1;
+      else images.push(normalized);
     }
-    home[arrayKey] = validatedImages;
-    home[singleKey] = validatedImages[0] || '';
+    if (videos > MAX_SECTION_VIDEOS || images.length > MAX_SECTION_IMAGES) {
+      return { ok: false, error: 'Maximum 12 screenshots and 4 videos per section.' };
+    }
+    home[arrayKey] = media;
+    home[singleKey] = images[0] || '';
   }
   const features: HomeFeature[] = [];
   const rawFeatures = Array.isArray(rawHome.features) ? rawHome.features : DEFAULT_HOME.features;

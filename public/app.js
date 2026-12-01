@@ -121,7 +121,8 @@
   }
 
   function isSafeHref(url) {
-    return /^https?:\/\//i.test(url) || (url.charAt(0) === '/' && url.charAt(1) !== '/');
+    if (typeof url !== 'string' || !url) return false;
+    return /^https?:\/\//i.test(url) || (url.charAt(0) === '/' && url.charAt(1) !== '/' && url.charAt(1) !== '\\');
   }
 
   function isSafeIconSource(value) {
@@ -139,7 +140,9 @@
 
   function inferMimeFromFile(file) {
     var mime = (file && file.type ? file.type : '').split(';')[0].trim().toLowerCase();
-    if (mime) return mime;
+    if (mime === 'video/x-m4v') mime = 'video/mp4';
+    else if (mime === 'image/jpg') mime = 'image/jpeg';
+    if (/^(?:video\/(?:mp4|webm)|image\/(?:png|jpeg|webp))$/.test(mime)) return mime;
     var name = file && file.name ? file.name.toLowerCase() : '';
     if (name.endsWith('.mp4') || name.endsWith('.m4v')) return 'video/mp4';
     if (name.endsWith('.webm')) return 'video/webm';
@@ -181,7 +184,7 @@
   // This avoids a separate storage dependency and keeps site settings lightweight.
   function readUploadedIcon(file) {
     return new Promise(function (resolve, reject) {
-      if (!file || !/^image\/(?:png|jpeg|webp)$/.test(file.type)) {
+      if (!file || !/^image\/(?:png|jpeg|webp)$/.test(inferMimeFromFile(file))) {
         reject(new Error('Upload a PNG, JPEG or WebP icon.')); return;
       }
       if (file.size > 5 * 1024 * 1024) {
@@ -217,7 +220,7 @@
   // Section images are resized locally, then saved in the existing admin-protected KV record.
   function readUploadedSectionImage(file) {
     return new Promise(function (resolve, reject) {
-      if (!file || !/^image\/(?:png|jpeg|webp)$/.test(file.type)) {
+      if (!file || !/^image\/(?:png|jpeg|webp)$/.test(inferMimeFromFile(file))) {
         reject(new Error('Choose a PNG, JPG, or WebP image.')); return;
       }
       if (file.size > 12 * 1024 * 1024) {
@@ -534,6 +537,7 @@
       var image = document.createElement('img');
       image.loading = 'lazy';
       image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
       image.alt = 'Guide image';
       image.src = part;
       container.appendChild(image);
@@ -664,6 +668,7 @@
 
   async function deleteGuideArticle(article) {
     if (!article || !article.id) return;
+    if (!window.confirm('Delete guide article "' + (article.title || 'Untitled') + '"? This cannot be undone.')) return;
     setBanner('');
     try {
       var data = await apiJson('/api/content/guides/' + encodeURIComponent(article.id), {
@@ -696,7 +701,8 @@
     if (!state.guides || !topicFiltersEl || !sidebarListEl || !readerEl) return;
 
     var topics = ['All'];
-    var seenTopic = { All: 1 };
+    var seenTopic = Object.create(null);
+    seenTopic.All = 1;
     for (var i = 0; i < state.guides.length; i += 1) {
       var t = state.guides[i].topic || 'General';
       if (!seenTopic[t]) {
@@ -728,7 +734,7 @@
     var filtered = [];
     for (var gi = 0; gi < state.guides.length; gi += 1) {
       var art = state.guides[gi];
-      var matchesTopic = state.activeGuideTopic === 'All' || art.topic === state.activeGuideTopic;
+      var matchesTopic = state.activeGuideTopic === 'All' || (art.topic || 'General') === state.activeGuideTopic;
       var haystack = (art.title + ' ' + art.topic + ' ' + art.summary + ' ' + art.body).toLowerCase();
       var matchesQuery = !q || haystack.indexOf(q) !== -1;
       if (matchesTopic && matchesQuery) {
@@ -966,6 +972,7 @@
 
   async function deleteChangelogPost(post) {
     if (!post || !post.id) return;
+    if (!window.confirm('Delete changelog post "' + (post.title || post.version || 'Untitled') + '"? This cannot be undone.')) return;
     setBanner('');
     try {
       var data = await apiJson('/api/content/changelogs/' + encodeURIComponent(post.id), {
@@ -994,7 +1001,8 @@
     if (!state.changelogs || !filterEl || !listEl) return;
 
     var categories = ['All'];
-    var seenCat = { All: 1 };
+    var seenCat = Object.create(null);
+    seenCat.All = 1;
     for (var i = 0; i < state.changelogs.length; i += 1) {
       var cat = state.changelogs[i].category || 'Core';
       if (!seenCat[cat]) {
@@ -1024,7 +1032,7 @@
     var filtered = [];
     for (var pi = 0; pi < state.changelogs.length; pi += 1) {
       var post = state.changelogs[pi];
-      if (state.activeChangelogCategory === 'All' || post.category === state.activeChangelogCategory) {
+      if (state.activeChangelogCategory === 'All' || (post.category || 'Core') === state.activeChangelogCategory) {
         filtered.push({ post: post, isLatest: pi === 0 });
       }
     }
@@ -1201,6 +1209,10 @@
     if (valid !== 'home') {
       el('home-hero-media-video').pause();
       el('home-feature-media-video').pause();
+      document.querySelectorAll('#home-feature-grid video').forEach(function (v) { v.pause(); });
+    }
+    if (valid !== 'guide') {
+      document.querySelectorAll('#view-guide iframe').forEach(function (frame) { frame.src = frame.src; });
     }
     show(el('view-guide'), valid === 'guide');
     show(el('view-changelog'), valid === 'changelog');
@@ -1210,7 +1222,7 @@
       var nextHash = '#' + valid;
       if (window.location.hash !== nextHash) {
         try {
-          window.history.replaceState({}, '', nextHash);
+          window.history.pushState({ view: valid }, '', nextHash);
         } catch (_) {}
       }
     }
@@ -1632,10 +1644,14 @@
 
       cardMediaUpload.addEventListener('change', async function () {
         if (!cardMediaUpload.files || !cardMediaUpload.files[0]) return;
+        var saveBtn = el('btn-save-home');
         cardMediaUpload.disabled = true;
+        state.showcaseUploads += 1;
+        saveBtn.disabled = true;
         cardMediaStatus.textContent = 'Uploading media...';
         try {
           var uploaded = await uploadMediaFile(cardMediaUpload.files[0]);
+          if (!state.homeEditorOpen || state.homeDraftFeatures.indexOf(f) === -1) return;
           f.imageUrl = uploaded.url;
           f.mediaType = uploaded.mediaType;
           cardMediaUrl.value = uploaded.url;
@@ -1644,6 +1660,8 @@
         } catch (err) {
           cardMediaStatus.textContent = err.message;
         } finally {
+          state.showcaseUploads = Math.max(0, state.showcaseUploads - 1);
+          saveBtn.disabled = state.showcaseUploads > 0;
           cardMediaUpload.disabled = false;
           cardMediaUpload.value = '';
         }
@@ -2568,11 +2586,20 @@
     var active = setLightboxMedia(srcUrl, isVideo);
     active.classList.remove('showcase-enter-next', 'showcase-enter-prev');
     if (isVideo) {
-      try {
-        active.currentTime = sourceMediaEl.currentTime || 0;
-        var p = active.play();
-        if (p && typeof p.catch === 'function') p.catch(function () {});
-      } catch (_) {}
+      var resumeTime = Number(sourceMediaEl.currentTime) || 0;
+      try { sourceMediaEl.pause(); } catch (_) {}
+      var syncAndPlay = function () {
+        if (!lightboxState.open) return;
+        if (resumeTime > 0) {
+          try { active.currentTime = resumeTime; } catch (_) {}
+        }
+        try {
+          var p = active.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } catch (_) {}
+      };
+      if (active.readyState >= 1) syncAndPlay();
+      else active.addEventListener('loadedmetadata', syncAndPlay, { once: true });
     } else {
       image.alt = sourceMediaEl.alt || 'Maximized screenshot';
     }
@@ -2696,6 +2723,17 @@
   async function init() {
     wireEvents();
     initSmoothScroll();
+
+    var loginDlg = el('login-dialog');
+    if (loginDlg) {
+      loginDlg.addEventListener('close', function () { el('dev-password').value = ''; });
+    }
+    window.addEventListener('hashchange', function () {
+      switchView(window.location.hash.replace(/^#/, '').toLowerCase(), false);
+    });
+    window.addEventListener('popstate', function () {
+      switchView(window.location.hash.replace(/^#/, '').toLowerCase(), false);
+    });
 
     var hash = window.location.hash.replace(/^#/, '').toLowerCase();
     var siteLoad = loadSite();

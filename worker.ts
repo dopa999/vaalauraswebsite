@@ -12,7 +12,11 @@ import {
   randomHex,
   sealPayloadWeb,
 } from './src/lib/webTokens';
-import { PUBLISHED_RELEASE_INDEX, type IndexedReleaseAsset } from './src/generated/releaseIndex';
+import {
+  PUBLISHED_RELEASE_INDEX,
+  PUBLISHED_RELEASE_REPO,
+  type IndexedReleaseAsset,
+} from './src/generated/releaseIndex';
 import type { ChangelogPost, GuideArticle, SiteSettings } from './src/types';
 
 export interface KVNamespaceLike {
@@ -42,10 +46,13 @@ const SITE_KV_KEY = 'content:site:v1';
 const CHANGELOG_KV_KEY = 'content:changelogs:v1';
 const GUIDE_KV_KEY = 'content:guides:v1';
 const MEDIA_KV_PREFIX = 'media:v1:';
+const MEDIA_BIN_KV_PREFIX = 'media:bin:v1:';
 const SHOWCASE_VIDEO_KV_PREFIX = 'media:showcase:v1:';
 const MAX_CONTENT_ITEMS = 100;
 const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 const MAX_SHOWCASE_VIDEO_BYTES = 10 * 1024 * 1024;
+const MAX_LOGIN_BODY_BYTES = 4096;
+const UPSTREAM_TIMEOUT_MS = 15_000;
 
 const DEFAULT_RELEASES_REPO = 'MayuzumiSayaka/cucky';
 const RELEASE_TAG_RE = /^v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9._-]+)?$/;
@@ -59,55 +66,84 @@ const ALLOWED_RELEASE_ASSETS = new Set([
 ]);
 
 const RELEASE_LOOKUP_CACHE_TTL_MS = 5 * 60 * 1000;
-const releaseAssetLookupCache = new Map<string, { asset: IndexedReleaseAsset; expiresAt: number }>();
+const RELEASE_NEGATIVE_CACHE_TTL_MS = 60 * 1000;
+const MAX_RELEASE_CACHE_ENTRIES = 256;
+const releaseAssetLookupCache = new Map<string, { asset: IndexedReleaseAsset | null; expiresAt: number }>();
 
 export function clearReleaseLookupCacheForTests(): void {
   releaseAssetLookupCache.clear();
 }
 
-async function resolveApprovedReleaseAsset(
+function setBoundedReleaseCache(
+  key: string,
+  asset: IndexedReleaseAsset | null,
+  ttlMs: number
+): void {
+  const now = Date.now();
+  if (releaseAssetLookupCache.size >= MAX_RELEASE_CACHE_ENTRIES) {
+    for (const [k, v] of releaseAssetLookupCache) {
+      if (v.expiresAt <= now) releaseAssetLookupCache.delete(k);
+    }
+    while (releaseAssetLookupCache.size >= MAX_RELEASE_CACHE_ENTRIES) {
+      const oldest = releaseAssetLookupCache.keys().next().value;
+      if (oldest === undefined) break;
+      releaseAssetLookupCache.delete(oldest);
+    }
+  }
+  releaseAssetLookupCache.set(key, { asset, expiresAt: now + ttlMs });
+}
+
+async function fetchReleaseAssetFromTag(
   repo: string,
   tag: string,
   assetName: string,
-  token: string,
-  indexOverride?: Readonly<Record<string, Readonly<Record<string, IndexedReleaseAsset>>>>
+  token: string
 ): Promise<{ asset: IndexedReleaseAsset | null; status: number }> {
-  const index = indexOverride ?? PUBLISHED_RELEASE_INDEX;
-  const indexed = index[tag]?.[assetName];
-  if (indexed && Number.isSafeInteger(indexed.id) && indexed.id > 0) {
-    return { asset: indexed, status: 200 };
-  }
-
   const cacheKey = `${repo}:${tag}:${assetName}`;
-  const cached = releaseAssetLookupCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) {
-    return { asset: cached.asset, status: 200 };
+  const negativeTagKey = `${repo}:${tag}:__missing__`;
+
+  let relResp: Response;
+  try {
+    relResp = await fetch(
+      `https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'VaalAuras-ReleaseRelay/1.0',
+          'X-GitHub-Api-Version': '2022-11-28',
+        },
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      }
+    );
+  } catch {
+    return { asset: null, status: 502 };
   }
 
-  const relResp = await fetch(
-    `https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'VaalAuras-ReleaseRelay/1.0',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-    }
-  );
   if (!relResp.ok) {
-    return { asset: null, status: relResp.status === 404 ? 404 : 502 };
+    if (relResp.status === 404) {
+      setBoundedReleaseCache(negativeTagKey, null, RELEASE_NEGATIVE_CACHE_TTL_MS);
+      return { asset: null, status: 404 };
+    }
+    return { asset: null, status: 502 };
   }
 
-  const rel = (await relResp.json()) as {
+  let rel: {
     draft?: boolean;
+    prerelease?: boolean;
     assets?: Array<{ id?: number; name?: string; content_type?: string; size?: number }>;
   };
-  if (rel.draft) {
+  try {
+    rel = (await relResp.json()) as typeof rel;
+  } catch {
+    return { asset: null, status: 502 };
+  }
+
+  if (rel.draft || rel.prerelease) {
+    setBoundedReleaseCache(negativeTagKey, null, RELEASE_NEGATIVE_CACHE_TTL_MS);
     return { asset: null, status: 404 };
   }
 
-  const expiresAt = Date.now() + RELEASE_LOOKUP_CACHE_TTL_MS;
   let matched: IndexedReleaseAsset | null = null;
   for (const item of Array.isArray(rel.assets) ? rel.assets : []) {
     if (typeof item?.name !== 'string' || !ALLOWED_RELEASE_ASSETS.has(item.name)) continue;
@@ -118,12 +154,45 @@ async function resolveApprovedReleaseAsset(
       size: Number(item.size || 0),
       contentType: typeof item.content_type === 'string' && item.content_type ? item.content_type : 'application/octet-stream',
     };
-    releaseAssetLookupCache.set(`${repo}:${tag}:${item.name}`, { asset: entry, expiresAt });
+    setBoundedReleaseCache(`${repo}:${tag}:${item.name}`, entry, RELEASE_LOOKUP_CACHE_TTL_MS);
     if (item.name === assetName) {
       matched = entry;
     }
   }
+  if (!matched) {
+    setBoundedReleaseCache(cacheKey, null, RELEASE_NEGATIVE_CACHE_TTL_MS);
+  }
   return { asset: matched, status: matched ? 200 : 404 };
+}
+
+async function resolveApprovedReleaseAsset(
+  repo: string,
+  tag: string,
+  assetName: string,
+  token: string,
+  indexOverride?: Readonly<Record<string, Readonly<Record<string, IndexedReleaseAsset>>>>
+): Promise<{ asset: IndexedReleaseAsset | null; status: number; fromIndex: boolean }> {
+  const index = indexOverride ?? (repo === PUBLISHED_RELEASE_REPO ? PUBLISHED_RELEASE_INDEX : undefined);
+  const indexed = index?.[tag]?.[assetName];
+  if (indexed && Number.isSafeInteger(indexed.id) && indexed.id > 0) {
+    return { asset: indexed, status: 200, fromIndex: true };
+  }
+
+  const now = Date.now();
+  const negativeTagKey = `${repo}:${tag}:__missing__`;
+  const missingTag = releaseAssetLookupCache.get(negativeTagKey);
+  if (missingTag && missingTag.expiresAt > now) {
+    return { asset: null, status: 404, fromIndex: false };
+  }
+
+  const cacheKey = `${repo}:${tag}:${assetName}`;
+  const cached = releaseAssetLookupCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return { asset: cached.asset, status: cached.asset ? 200 : 404, fromIndex: false };
+  }
+
+  const fetched = await fetchReleaseAssetFromTag(repo, tag, assetName, token);
+  return { ...fetched, fromIndex: false };
 }
 
 const ALLOWED_MEDIA_TYPES: Record<string, { ext: string; mediaType: 'video' | 'image' }> = {
@@ -132,6 +201,14 @@ const ALLOWED_MEDIA_TYPES: Record<string, { ext: string; mediaType: 'video' | 'i
   'image/png': { ext: 'png', mediaType: 'image' },
   'image/jpeg': { ext: 'jpg', mediaType: 'image' },
   'image/webp': { ext: 'webp', mediaType: 'image' },
+};
+
+const MEDIA_EXT_TO_MIME: Record<string, string> = {
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
 };
 
 const KV_MISSING_ERROR =
@@ -149,6 +226,7 @@ function jsonResponse(
   const headers = new Headers({
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
     Vary: 'Cookie',
   });
   for (const cookie of setCookies) {
@@ -157,8 +235,20 @@ function jsonResponse(
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-async function readJsonBody(request: Request): Promise<Record<string, unknown> | null> {
+async function readJsonBody(
+  request: Request,
+  maxBytes?: number
+): Promise<Record<string, unknown> | null> {
   try {
+    if (maxBytes !== undefined) {
+      const declared = Number(request.headers.get('content-length') || '0');
+      if (declared > maxBytes) return null;
+      const buf = await request.arrayBuffer();
+      if (buf.byteLength > maxBytes) return null;
+      const data = JSON.parse(new TextDecoder().decode(buf));
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+      return data as Record<string, unknown>;
+    }
     const data = await request.json();
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
     return data as Record<string, unknown>;
@@ -229,13 +319,23 @@ function getDevConfig(env: WorkerEnv) {
 /* Developer session                                                   */
 /* ------------------------------------------------------------------ */
 
+async function credentialFingerprint(dev: { email: string; password: string }): Promise<string> {
+  const bytes = new TextEncoder().encode(`${dev.email}\0${dev.password}`);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(digest.subarray(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 async function isDeveloper(request: Request, env: WorkerEnv): Promise<boolean> {
   const secret = getSigningSecret(env);
-  if (!secret) return false;
+  const dev = getDevConfig(env);
+  if (!secret || !dev.configured) return false;
   const token = (parseCookies(request.headers.get('cookie'))[SESSION_COOKIE_NAME] || '').trim();
   if (!token || token.length > 4096) return false;
-  const opened = await openPayloadWeb<{ role: string }>(token, secret, 'session');
-  return opened.valid && opened.data.role === 'developer';
+  const opened = await openPayloadWeb<{ role: string; fp?: string }>(token, secret, 'session');
+  if (!opened.valid || opened.data.role !== 'developer') return false;
+  if (typeof opened.data.fp !== 'string' || !opened.data.fp) return false;
+  const expectedFp = await credentialFingerprint(dev);
+  return constantTimeEqualStringWeb(opened.data.fp, expectedFp);
 }
 
 async function requireDeveloper(
@@ -255,6 +355,11 @@ async function requireDeveloper(
 const loginFailures = new Map<string, { count: number; resetAt: number }>();
 const MAX_LOGIN_FAILURES = 6;
 const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const MAX_LOGIN_TRACKED_KEYS = 512;
+
+export function clearLoginFailuresForTests(): void {
+  loginFailures.clear();
+}
 
 function clientKey(request: Request): string {
   return request.headers.get('cf-connecting-ip') || 'unknown';
@@ -274,6 +379,16 @@ function recordFailure(key: string): void {
   const now = Date.now();
   const entry = loginFailures.get(key);
   if (!entry || entry.resetAt <= now) {
+    if (loginFailures.size >= MAX_LOGIN_TRACKED_KEYS) {
+      for (const [k, v] of loginFailures) {
+        if (v.resetAt <= now) loginFailures.delete(k);
+      }
+      while (loginFailures.size >= MAX_LOGIN_TRACKED_KEYS) {
+        const oldest = loginFailures.keys().next().value;
+        if (oldest === undefined) break;
+        loginFailures.delete(oldest);
+      }
+    }
     loginFailures.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
   } else {
     entry.count += 1;
@@ -411,7 +526,10 @@ function parseByteRange(
   totalBytes: number
 ): { start: number; end: number } | 'invalid' | null {
   if (!rangeHeader) return null;
-  const match = rangeHeader.trim().match(/^bytes=(\d*)-(\d*)$/i);
+  const trimmed = rangeHeader.trim();
+  if (!/^bytes=/i.test(trimmed) || trimmed.includes(',')) return null;
+  if (totalBytes <= 0) return 'invalid';
+  const match = trimmed.match(/^bytes=(\d*)-(\d*)$/i);
   if (!match) return 'invalid';
   const rawStart = match[1];
   const rawEnd = match[2];
@@ -421,7 +539,7 @@ function parseByteRange(
     const suffixLen = Number(rawEnd);
     if (!Number.isFinite(suffixLen) || suffixLen <= 0) return 'invalid';
     const start = Math.max(0, totalBytes - suffixLen);
-    return { start, end: Math.max(start, totalBytes - 1) };
+    return { start, end: totalBytes - 1 };
   }
 
   const start = Number(rawStart);
@@ -454,27 +572,38 @@ export async function handleApiRequest(
       return jsonResponse({ ok: false, error: 'Release update relay is not configured yet.' }, 503);
     }
     const repo = (env.GITHUB_RELEASES_REPO || DEFAULT_RELEASES_REPO).trim();
-    const ghResp = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'VaalAuras-ReleaseRelay/1.0',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-    });
+    let ghResp: Response;
+    try {
+      ghResp = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'VaalAuras-ReleaseRelay/1.0',
+          'X-GitHub-Api-Version': '2022-11-28',
+        },
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      });
+    } catch {
+      return jsonResponse({ ok: false, error: 'Upstream release lookup failed.' }, 502);
+    }
     if (!ghResp.ok) {
       return jsonResponse(
         { ok: false, error: `Upstream release lookup failed (${ghResp.status}).` },
         ghResp.status === 404 ? 404 : 502
       );
     }
-    const rel = (await ghResp.json()) as {
+    let rel: {
       tag_name?: string;
       name?: string;
       body?: string;
       published_at?: string;
       assets?: Array<{ name?: string; size?: number; digest?: string }>;
     };
+    try {
+      rel = (await ghResp.json()) as typeof rel;
+    } catch {
+      return jsonResponse({ ok: false, error: 'Invalid upstream release payload.' }, 502);
+    }
     const tag = String(rel.tag_name || '').trim();
     if (!tag || !RELEASE_TAG_RE.test(tag)) {
       return jsonResponse({ ok: false, error: 'Invalid release tag.' }, 502);
@@ -504,6 +633,7 @@ export async function handleApiRequest(
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
           'Cache-Control': 'public, max-age=120',
+          'X-Content-Type-Options': 'nosniff',
         },
       }
     );
@@ -528,7 +658,7 @@ export async function handleApiRequest(
     }
 
     const repo = (env.GITHUB_RELEASES_REPO || DEFAULT_RELEASES_REPO).trim();
-    const { asset, status: lookupStatus } = await resolveApprovedReleaseAsset(repo, tag, assetName, token);
+    let { asset, status: lookupStatus, fromIndex } = await resolveApprovedReleaseAsset(repo, tag, assetName, token);
     if (!asset) {
       return jsonResponse(
         { ok: false, error: lookupStatus === 404 ? 'Release asset not found.' : 'Release lookup failed.' },
@@ -536,11 +666,8 @@ export async function handleApiRequest(
       );
     }
 
-    // Authorize with GitHub using the server-side asset ID; pass GitHub's temporary 302 redirect
-    // directly to the client so large binaries bypass Cloudflare bandwidth, keeping the token in the Worker.
-    const assetApiResp = await fetch(
-      `https://api.github.com/repos/${repo}/releases/assets/${asset.id}`,
-      {
+    const fetchAssetEndpoint = (assetId: number) =>
+      fetch(`https://api.github.com/repos/${repo}/releases/assets/${assetId}`, {
         method: 'GET',
         redirect: 'manual',
         headers: {
@@ -549,11 +676,39 @@ export async function handleApiRequest(
           'User-Agent': 'VaalAuras-ReleaseRelay/1.0',
           'X-GitHub-Api-Version': '2022-11-28',
         },
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      });
+
+    // Authorize with GitHub using the server-side asset ID; pass GitHub's temporary 302 redirect
+    // directly to the client so large binaries bypass Cloudflare bandwidth, keeping the token in the Worker.
+    let assetApiResp: Response;
+    try {
+      assetApiResp = await fetchAssetEndpoint(asset.id);
+    } catch {
+      return jsonResponse({ ok: false, error: 'Upstream asset request failed.' }, 502);
+    }
+
+    // If an indexed/cached asset ID became stale (re-uploaded asset), refresh once from tag lookup.
+    if (assetApiResp.status === 404 && fromIndex) {
+      await assetApiResp.body?.cancel().catch(() => {});
+      const refreshed = await fetchReleaseAssetFromTag(repo, tag, assetName, token);
+      if (!refreshed.asset) {
+        return jsonResponse(
+          { ok: false, error: refreshed.status === 404 ? 'Release asset not found.' : 'Release lookup failed.' },
+          refreshed.status
+        );
       }
-    );
+      asset = refreshed.asset;
+      try {
+        assetApiResp = await fetchAssetEndpoint(asset.id);
+      } catch {
+        return jsonResponse({ ok: false, error: 'Upstream asset request failed.' }, 502);
+      }
+    }
 
     const redirectLocation = assetApiResp.headers.get('location');
     if (assetApiResp.status >= 300 && assetApiResp.status < 400 && redirectLocation) {
+      await assetApiResp.body?.cancel().catch(() => {});
       let parsedRedirect: URL;
       try {
         parsedRedirect = new URL(redirectLocation);
@@ -576,6 +731,7 @@ export async function handleApiRequest(
     }
 
     if (!assetApiResp.ok) {
+      await assetApiResp.body?.cancel().catch(() => {});
       return jsonResponse({ ok: false, error: `Asset download failed (${assetApiResp.status}).` }, 502);
     }
 
@@ -590,7 +746,11 @@ export async function handleApiRequest(
     if (contentLength) {
       outHeaders.set('Content-Length', contentLength);
     }
-    return new Response(method === 'HEAD' ? null : assetApiResp.body, {
+    if (method === 'HEAD') {
+      await assetApiResp.body?.cancel().catch(() => {});
+      return new Response(null, { status: 200, headers: outHeaders });
+    }
+    return new Response(assetApiResp.body, {
       status: 200,
       headers: outHeaders,
     });
@@ -627,7 +787,7 @@ export async function handleApiRequest(
       return jsonResponse({ error: 'Too many failed attempts. Try again in a few minutes.' }, 429);
     }
 
-    const body = await readJsonBody(request);
+    const body = await readJsonBody(request, MAX_LOGIN_BODY_BYTES);
     const email = (typeof body?.email === 'string' ? body.email : '').trim().toLowerCase();
     const password = typeof body?.password === 'string' ? body.password : '';
     if (!email || !password || email.length > 256 || password.length > 256) {
@@ -644,13 +804,15 @@ export async function handleApiRequest(
     }
 
     loginFailures.delete(key);
-    const token = await sealPayloadWeb({ role: 'developer' }, secret, 'session', SESSION_TTL_SECONDS);
+    const fp = await credentialFingerprint(dev);
+    const token = await sealPayloadWeb({ role: 'developer', fp }, secret, 'session', SESSION_TTL_SECONDS);
     return jsonResponse({ ok: true, developer: true }, 200, [
       buildSessionCookie(request, token, SESSION_TTL_SECONDS),
     ]);
   }
 
   if (method === 'POST' && pathname === '/api/logout') {
+    if (!isMutationSafe(request)) return jsonResponse({ error: 'Blocked request.' }, 403);
     return jsonResponse({ ok: true }, 200, [buildSessionCookie(request, '', 0)]);
   }
 
@@ -851,12 +1013,8 @@ export async function handleApiRequest(
     }
 
     const id = `med-${randomHex(10)}.${spec.ext}`;
-    if (showcaseUpload) {
-      await env.CONTENT_KV.put(`${SHOWCASE_VIDEO_KV_PREFIX}${id}`, data);
-    } else {
-      const payload = JSON.stringify({ contentType: rawMime, data: uint8ToBase64(bytes) });
-      await env.CONTENT_KV.put(`${MEDIA_KV_PREFIX}${id}`, payload);
-    }
+    // Store all new media as raw binary ArrayBuffers in KV to avoid 128 MB isolate OOM from base64 JSON decode.
+    await env.CONTENT_KV.put(`${showcaseUpload ? SHOWCASE_VIDEO_KV_PREFIX : MEDIA_BIN_KV_PREFIX}${id}`, data);
     return jsonResponse(
       {
         ok: true,
@@ -883,19 +1041,30 @@ export async function handleApiRequest(
       bytes = raw;
       contentType = `video/${extension}`;
     } else {
-      const raw = await env.CONTENT_KV.get(`${MEDIA_KV_PREFIX}${id}`);
-      if (!raw) return new Response('Not Found', { status: 404 });
-      let stored: { contentType?: string; data?: string } | null;
-      try {
-        stored = JSON.parse(raw);
-      } catch {
-        return new Response('Not Found', { status: 404 });
+      const binRaw = await env.CONTENT_KV.get(`${MEDIA_BIN_KV_PREFIX}${id}`, 'arrayBuffer');
+      if (binRaw) {
+        bytes = binRaw;
+        contentType = MEDIA_EXT_TO_MIME[extension] || 'application/octet-stream';
+      } else {
+        // Legacy fallback for previously stored JSON+base64 media entries.
+        const raw = await env.CONTENT_KV.get(`${MEDIA_KV_PREFIX}${id}`);
+        if (!raw) return new Response('Not Found', { status: 404 });
+        let stored: { contentType?: string; data?: string } | null;
+        try {
+          stored = JSON.parse(raw);
+        } catch {
+          return new Response('Not Found', { status: 404 });
+        }
+        if (!stored || typeof stored.data !== 'string' || typeof stored.contentType !== 'string' || !Object.hasOwn(ALLOWED_MEDIA_TYPES, stored.contentType)) {
+          return new Response('Not Found', { status: 404 });
+        }
+        try {
+          bytes = base64ToArrayBuffer(stored.data);
+        } catch {
+          return new Response('Not Found', { status: 404 });
+        }
+        contentType = stored.contentType;
       }
-      if (!stored || typeof stored.data !== 'string' || typeof stored.contentType !== 'string' || !Object.hasOwn(ALLOWED_MEDIA_TYPES, stored.contentType)) {
-        return new Response('Not Found', { status: 404 });
-      }
-      bytes = base64ToArrayBuffer(stored.data);
-      contentType = stored.contentType;
     }
 
     const total = bytes.byteLength;

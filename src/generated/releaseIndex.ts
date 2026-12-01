@@ -7,6 +7,8 @@ export interface IndexedReleaseAsset {
   readonly contentType: string;
 }
 
+export const PUBLISHED_RELEASE_REPO = "MayuzumiSayaka/cucky";
+
 export const PUBLISHED_RELEASE_INDEX: Readonly<Record<string, Readonly<Record<string, IndexedReleaseAsset>>>> = {
   "v1.0.4": {
     "vaalauras-assets.pak": {

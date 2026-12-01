@@ -63,8 +63,17 @@ if (published.length === 0) {
 let latest = null;
 if (TARGET_TAG) {
   latest = published.find((r) => r.tag_name.trim() === TARGET_TAG) || null;
-}
-if (!latest) {
+  if (!latest) {
+    const byTag = await ghJson(`https://api.github.com/repos/${REPO}/releases/tags/${encodeURIComponent(TARGET_TAG)}`);
+    if (!byTag || byTag.draft || typeof byTag.tag_name !== 'string' || !RELEASE_TAG_RE.test(byTag.tag_name.trim())) {
+      throw new Error(`Requested RELEASE_TAG '${TARGET_TAG}' is missing or still a draft in ${REPO}.`);
+    }
+    latest = byTag;
+    if (!published.some((r) => r.tag_name.trim() === byTag.tag_name.trim())) {
+      published.unshift(byTag);
+    }
+  }
+} else {
   try {
     const apiLatest = await ghJson(`https://api.github.com/repos/${REPO}/releases/latest`);
     if (apiLatest && !apiLatest.draft && typeof apiLatest.tag_name === 'string' && RELEASE_TAG_RE.test(apiLatest.tag_name.trim())) {
@@ -73,9 +82,9 @@ if (!latest) {
   } catch {
     // Fall back to newest non-draft, non-prerelease release from list.
   }
-}
-if (!latest) {
-  latest = published[0];
+  if (!latest) {
+    latest = published[0];
+  }
 }
 
 const latestTag = latest.tag_name.trim();
@@ -160,6 +169,8 @@ export interface IndexedReleaseAsset {
   readonly size: number;
   readonly contentType: string;
 }
+
+export const PUBLISHED_RELEASE_REPO = ${JSON.stringify(REPO)};
 
 export const PUBLISHED_RELEASE_INDEX: Readonly<Record<string, Readonly<Record<string, IndexedReleaseAsset>>>> = ${JSON.stringify(releaseIndex, null, 2)};
 `;

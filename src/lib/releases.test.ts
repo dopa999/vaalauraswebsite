@@ -230,3 +230,80 @@ test('GET /api/releases/download falls back to streaming on 200 and rejects draf
     clearReleaseLookupCacheForTests();
   }
 });
+
+test('GET /api/releases/download rejects prereleases, negative-caches 404s, and honors GITHUB_RELEASES_REPO override', async () => {
+  clearReleaseLookupCacheForTests();
+  const originalFetch = globalThis.fetch;
+  const calls: string[] = [];
+
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const u = String(input);
+    calls.push(u);
+    if (u.includes('/releases/tags/v9.9.9-rc1')) {
+      return new Response(
+        JSON.stringify({
+          draft: false,
+          prerelease: true,
+          assets: [{ id: 321, name: 'VaalAurasSetup.exe', size: 100 }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    if (u.includes('/releases/tags/v8.8.8')) {
+      return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+    }
+    if (u.includes('dopalone666/VaalAurasReleases/releases/tags/v1.0.4')) {
+      return new Response(
+        JSON.stringify({
+          draft: false,
+          prerelease: false,
+          assets: [{ id: 999001, name: 'VaalAurasSetup.exe', size: 100 }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    if (u.includes('dopalone666/VaalAurasReleases/releases/assets/999001')) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: 'https://objects.githubusercontent.com/override-repo-bin' },
+      });
+    }
+    throw new Error(`Unexpected fetch URL: ${u}`);
+  }) as typeof fetch;
+
+  try {
+    const env: WorkerEnv = { GITHUB_RELEASES_TOKEN: 'ghp_test' };
+    const pre = await handleApiRequest(
+      new Request('https://vaalauras.com/api/releases/download/v9.9.9-rc1/VaalAurasSetup.exe'),
+      env
+    );
+    assert.equal(pre?.status, 404);
+
+    // Nonexistent tag is negative-cached: second request makes 0 GitHub API calls.
+    calls.length = 0;
+    const miss1 = await handleApiRequest(
+      new Request('https://vaalauras.com/api/releases/download/v8.8.8/VaalAurasSetup.exe'),
+      env
+    );
+    assert.equal(miss1?.status, 404);
+    assert.equal(calls.length, 1);
+
+    const miss2 = await handleApiRequest(
+      new Request('https://vaalauras.com/api/releases/download/v8.8.8/VaalAurasSetup.exe'),
+      env
+    );
+    assert.equal(miss2?.status, 404);
+    assert.equal(calls.length, 1);
+
+    // Overriding GITHUB_RELEASES_REPO must NOT use indexed asset IDs from MayuzumiSayaka/cucky.
+    const overrideRes = await handleApiRequest(
+      new Request('https://vaalauras.com/api/releases/download/v1.0.4/VaalAurasSetup.exe'),
+      { GITHUB_RELEASES_TOKEN: 'ghp_test', GITHUB_RELEASES_REPO: 'dopalone666/VaalAurasReleases' }
+    );
+    assert.equal(overrideRes?.status, 302);
+    assert.equal(overrideRes?.headers.get('location'), 'https://objects.githubusercontent.com/override-repo-bin');
+  } finally {
+    globalThis.fetch = originalFetch;
+    clearReleaseLookupCacheForTests();
+  }
+});

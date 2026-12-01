@@ -54,7 +54,7 @@ export const MAX_SECTION_VIDEOS = 4;
 export function normalizeLinkUrl(raw: unknown): string | null {
   const value = typeof raw === 'string' ? raw.trim() : '';
   if (!value || value.length > 2048) return null;
-  if (value.startsWith('/') && !value.startsWith('//')) return value;
+  if (value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')) return value;
   try {
     const parsed = new URL(value);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;

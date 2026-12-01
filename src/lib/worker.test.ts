@@ -220,3 +220,44 @@ test('homepage showcases accept four videos, with each upload capped at 10 MB', 
   assert.deepEqual(site.home.heroImages, heroImages);
   assert.equal(site.home.heroImageUrl, '/assets/previous.png');
 });
+
+test('logout requires CSRF header, password rotation invalidates sessions, and multi-range returns 200', async () => {
+  const e = env();
+  const cookie = await login(e);
+
+  // Logout without X-Requested-With is blocked (CSRF protection).
+  const csrfLogout = (await handleApiRequest(
+    new Request('https://site.test/api/logout', { method: 'POST', headers: { cookie } }),
+    e
+  ))!;
+  assert.equal(csrfLogout.status, 403);
+
+  const okLogout = (await handleApiRequest(req('/api/logout', { method: 'POST', cookie }), e))!;
+  assert.equal(okLogout.status, 200);
+
+  // Password rotation invalidates previously issued session cookie.
+  const rotated = { ...e, DEV_LOGIN_PASSWORD: 'new-strong-password' };
+  const sessionAfterRotate = (await handleApiRequest(req('/api/session', { cookie }), rotated))!;
+  assert.equal((await sessionAfterRotate.json()).developer, false);
+
+  // Multi-range header on binary media falls back to 200 OK instead of 416.
+  const mp4Bytes = new Uint8Array([
+    0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0x00, 0x00, 0x02, 0x00,
+  ]);
+  const up = (await handleApiRequest(
+    new Request('https://site.test/api/media', {
+      method: 'POST',
+      headers: { cookie, 'X-Requested-With': 'VaalAuras', 'Content-Type': 'video/mp4' },
+      body: mp4Bytes,
+    }),
+    e
+  ))!;
+  assert.equal(up.status, 201);
+  const { url } = await up.json();
+  const multi = (await handleApiRequest(
+    new Request('https://site.test' + url, { headers: { Range: 'bytes=0-3, 8-11' } }),
+    e
+  ))!;
+  assert.equal(multi.status, 200);
+  assert.deepEqual(new Uint8Array(await multi.arrayBuffer()), mp4Bytes);
+});

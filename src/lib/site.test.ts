@@ -9,6 +9,7 @@ test('normalizeLinkUrl allows http(s) and site-relative paths only', () => {
   assert.equal(normalizeLinkUrl('/files/app.zip'), '/files/app.zip');
   assert.equal(normalizeLinkUrl('javascript:alert(1)'), null);
   assert.equal(normalizeLinkUrl('//evil.com'), null);
+  assert.equal(normalizeLinkUrl('/\\evil.com/path'), null);
   assert.equal(normalizeLinkUrl('data:text/html,x'), null);
   assert.equal(normalizeLinkUrl(''), null);
 });

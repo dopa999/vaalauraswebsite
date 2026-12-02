@@ -1,6 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
-  "name": "vaalauras-auth",
+  "name": "vaalauras",
+  "keep_vars": true,
   "main": "worker.ts",
   "compatibility_date": "2025-11-01",
   "assets": {

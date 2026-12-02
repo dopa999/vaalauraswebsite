@@ -7,117 +7,135 @@ export interface IndexedReleaseAsset {
   readonly contentType: string;
 }
 
-export const PUBLISHED_RELEASE_REPO = "MayuzumiSayaka/cucky";
+export const PUBLISHED_RELEASE_REPO = "dopa999/VaalAuras";
 
 export const PUBLISHED_RELEASE_INDEX: Readonly<Record<string, Readonly<Record<string, IndexedReleaseAsset>>>> = {
-  "v1.0.4": {
+  "v1.0.6-beta.2": {
     "vaalauras-assets.pak": {
-      "id": 804853895,
-      "size": 33365820,
+      "id": 821903384,
+      "size": 33455337,
       "contentType": "application/octet-stream"
     },
     "vaalauras-code-linux-x64.tar.gz": {
-      "id": 804853899,
-      "size": 7779018,
+      "id": 821903388,
+      "size": 7982325,
       "contentType": "application/x-gtar"
     },
     "vaalauras-code-win-x64.tar.gz": {
-      "id": 804853902,
-      "size": 8963852,
+      "id": 821903390,
+      "size": 9193554,
       "contentType": "application/x-gtar"
     },
     "vaalauras-update-manifest.json": {
-      "id": 804854267,
-      "size": 852,
+      "id": 821903743,
+      "size": 859,
       "contentType": "application/json"
     },
     "VaalAurasSetup-linux-x86_64.sh": {
-      "id": 804853897,
-      "size": 39853083,
+      "id": 821903391,
+      "size": 40222701,
       "contentType": "application/octet-stream"
     },
     "VaalAurasSetup.exe": {
-      "id": 804853891,
-      "size": 84925342,
+      "id": 821964859,
+      "size": 85169017,
       "contentType": "application/x-msdownload"
     }
   },
-  "v1.0.3": {
+  "v1.0.6-beta": {
     "vaalauras-assets.pak": {
-      "id": 804376913,
-      "size": 33365820,
+      "id": 821483873,
+      "size": 31487954,
       "contentType": "application/octet-stream"
     },
     "vaalauras-code-linux-x64.tar.gz": {
-      "id": 804376912,
-      "size": 7607569,
+      "id": 821483874,
+      "size": 7832154,
       "contentType": "application/x-gtar"
     },
     "vaalauras-code-win-x64.tar.gz": {
-      "id": 804376911,
-      "size": 8764986,
+      "id": 821483877,
+      "size": 9010260,
       "contentType": "application/x-gtar"
     },
     "vaalauras-update-manifest.json": {
-      "id": 804377214,
-      "size": 703,
+      "id": 821487366,
+      "size": 857,
       "contentType": "application/json"
     },
     "VaalAurasSetup-linux-x86_64.sh": {
-      "id": 804376914,
-      "size": 39676465,
+      "id": 821483872,
+      "size": 38116354,
       "contentType": "application/octet-stream"
     },
     "VaalAurasSetup.exe": {
-      "id": 804376917,
-      "size": 84858782,
-      "contentType": "application/x-msdownload"
+      "id": 821483879,
+      "size": 83370357,
+      "contentType": "application/octet-stream"
     }
   },
-  "v1.0.2": {
+  "v1.0.5-beta.2": {
     "vaalauras-assets.pak": {
-      "id": 801836496,
-      "size": 33380225,
+      "id": 816818856,
+      "size": 33533845,
       "contentType": "application/octet-stream"
     },
     "vaalauras-code-linux-x64.tar.gz": {
-      "id": 801836497,
-      "size": 7586758,
+      "id": 816818858,
+      "size": 7924592,
       "contentType": "application/x-gtar"
     },
     "vaalauras-code-win-x64.tar.gz": {
-      "id": 801836489,
-      "size": 8738324,
+      "id": 816818860,
+      "size": 9140642,
       "contentType": "application/x-gtar"
     },
     "vaalauras-update-manifest.json": {
-      "id": 801836785,
-      "size": 703,
+      "id": 816819208,
+      "size": 859,
       "contentType": "application/json"
     },
     "VaalAurasSetup-linux-x86_64.sh": {
-      "id": 801836492,
-      "size": 39670429,
+      "id": 816818853,
+      "size": 40224214,
       "contentType": "application/octet-stream"
     },
     "VaalAurasSetup.exe": {
-      "id": 801836501,
-      "size": 84755358,
+      "id": 816818854,
+      "size": 85070713,
       "contentType": "application/x-msdownload"
     }
   },
-  "v1.0.1": {
+  "v1.0.5-beta": {
+    "vaalauras-assets.pak": {
+      "id": 814287480,
+      "size": 33452776,
+      "contentType": "application/octet-stream"
+    },
+    "vaalauras-code-linux-x64.tar.gz": {
+      "id": 814287392,
+      "size": 7730579,
+      "contentType": "application/x-gtar"
+    },
+    "vaalauras-code-win-x64.tar.gz": {
+      "id": 814287477,
+      "size": 8881835,
+      "contentType": "application/x-gtar"
+    },
+    "vaalauras-update-manifest.json": {
+      "id": 814297712,
+      "size": 857,
+      "contentType": "application/json"
+    },
+    "VaalAurasSetup-linux-x86_64.sh": {
+      "id": 814287389,
+      "size": 39874959,
+      "contentType": "application/octet-stream"
+    },
     "VaalAurasSetup.exe": {
-      "id": 801623960,
-      "size": 81110942,
-      "contentType": "application/x-msdownload"
-    }
-  },
-  "v1.0.0": {
-    "VaalAurasSetup.exe": {
-      "id": 801557118,
-      "size": 81104798,
-      "contentType": "application/x-msdownload"
+      "id": 814287407,
+      "size": 84940200,
+      "contentType": "application/octet-stream"
     }
   }
 };

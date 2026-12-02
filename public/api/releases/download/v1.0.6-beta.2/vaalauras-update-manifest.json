@@ -1,0 +1,25 @@
+{
+  "version": "1.0.6-beta.2",
+  "deps_fingerprint": "py312-torch-easyocr-cv-dml-audio-v3",
+  "python_abi": "cp312",
+  "assets_pak": {
+    "file": "vaalauras-assets.pak",
+    "entries": 2032,
+    "size": 33455337,
+    "sha256": "8c138b49e50e09ca37434c105a565ca742022beb5f596de7a3ca3d2f55d65b75"
+  },
+  "code_win_x64": {
+    "file": "vaalauras-code-win-x64.tar.gz",
+    "modules": 45,
+    "size": 9193554,
+    "sha256": "0f77135d98cbaf50f691ed1df324784c4c5f782a5d77545c08771634ea825dca"
+  },
+  "code_linux_x64": {
+    "file": "vaalauras-code-linux-x64.tar.gz",
+    "modules": 45,
+    "size": 7982325,
+    "sha256": "cb42afc6b7d07650926b6a5678fb2349927a3ce77b3880c3d4855cdd14487f09"
+  },
+  "signature_alg": "ecdsa-p256-sha256",
+  "signature": "ZutN17eM4ewzYNEfIkRwTO19slCcShvtZ4+lm1ueFMNpM7EkMCjcdT/6mq97AP5iYVe/yLi4xNHN6sQozCwq7A=="
+}

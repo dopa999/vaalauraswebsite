@@ -1,46 +1,46 @@
 {
   "ok": true,
-  "version": "1.0.6-beta.2",
-  "tag": "v1.0.6-beta.2",
-  "name": "VaalAuras v1.0.6-beta.2",
-  "publishedAt": "2026-12-02T11:34:45Z",
-  "notes": "### VaalAuras v1.0.6-beta.2\n\n- **Module & asset cleanup**: renamed runtime modules and bundled asset groups to `vaal_*` across Windows, Linux, and packed assets (existing installs automatically refresh launch shortcuts while reusing Python, GPU packages, OCR models, and saved settings).\n- **Auto-updater UI**: styled the in-app update progress bar with animated flowing crimson liquid and droplets.\n- **Ready-glow precision fix**: fixed a floating-point boundary rounding edge case when triggering skill ready glows.",
+  "version": "1.0.7",
+  "tag": "v1.0.7",
+  "name": "VaalAuras v1.0.7",
+  "publishedAt": "2026-12-02T11:56:53Z",
+  "notes": "### VaalAuras v1.0.7\n\n- **Reorganized source & asset layout**: consolidated runtime modules under `va_source/` (`va_*.py`) and assets under `va_assets/`, with `va_settings.json` and automatic legacy `poe_bars_settings.json` migration (existing installations refresh launch shortcuts while reusing Python, GPU packages, OCR models, and saved settings).\n- **Debuff & cooldown improvements**: kept debuff swipes counting down smoothly across repeated badge readings, fixed skill ready-glow boundary rounding, and kept the animated crimson auto-updater progress bar.\n- **Open-source documentation & licensing**: updated project README, MIT license, and third-party notices.",
   "assets": [
     {
       "name": "vaalauras-assets.pak",
-      "size": 33455337,
-      "digest": "sha256:8c138b49e50e09ca37434c105a565ca742022beb5f596de7a3ca3d2f55d65b75",
-      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.6-beta.2/vaalauras-assets.pak"
+      "size": 31490754,
+      "digest": "sha256:5d213dbb4d4f1e6f15b2c61aad5ccc185a0611d17a6764e0db66f75406a8eeb4",
+      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.7/vaalauras-assets.pak"
     },
     {
       "name": "vaalauras-code-linux-x64.tar.gz",
-      "size": 7982325,
-      "digest": "sha256:cb42afc6b7d07650926b6a5678fb2349927a3ce77b3880c3d4855cdd14487f09",
-      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.6-beta.2/vaalauras-code-linux-x64.tar.gz"
+      "size": 7982703,
+      "digest": "sha256:c0e28b94d54b526c25c45787cc6b1568204de777bb3406b17c27516431948920",
+      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.7/vaalauras-code-linux-x64.tar.gz"
     },
     {
       "name": "vaalauras-code-win-x64.tar.gz",
-      "size": 9193554,
-      "digest": "sha256:0f77135d98cbaf50f691ed1df324784c4c5f782a5d77545c08771634ea825dca",
-      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.6-beta.2/vaalauras-code-win-x64.tar.gz"
+      "size": 9193767,
+      "digest": "sha256:887fec59a28212a9797aca18b02ba5f6ef2bd693b9b0e362a310d94d5fac9844",
+      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.7/vaalauras-code-win-x64.tar.gz"
     },
     {
       "name": "vaalauras-update-manifest.json",
-      "size": 859,
-      "digest": "sha256:dbb694b600d2a3be876235f9b39819833221b02d1b19e21741dc53de57b67075",
-      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.6-beta.2/vaalauras-update-manifest.json"
+      "size": 852,
+      "digest": "sha256:27a441772f964c25af40914ab6eea271b4fddd99d154b287faa9e9cb15aa8771",
+      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.7/vaalauras-update-manifest.json"
     },
     {
       "name": "VaalAurasSetup-linux-x86_64.sh",
-      "size": 40222701,
-      "digest": "sha256:f4398d2c51397ab58742e6a5626f32910ae849143317b9f1ac824f67687e84f2",
-      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.6-beta.2/VaalAurasSetup-linux-x86_64.sh"
+      "size": 38272273,
+      "digest": "sha256:cb20419407ca1355ef8677e9f553e58837558e3e7bd0f5dcbdeeb09024eabc08",
+      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.7/VaalAurasSetup-linux-x86_64.sh"
     },
     {
       "name": "VaalAurasSetup.exe",
-      "size": 85169017,
-      "digest": "sha256:ee4c47fec9965f1d4aa63a69e36438765bab49c4c24bb70d2f1458cd99673f74",
-      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.6-beta.2/VaalAurasSetup.exe"
+      "size": 83429227,
+      "digest": "sha256:e584ded3a89d6e6b732058568d7286a4315c943c73c5e5d9566454aa49bbe398",
+      "downloadUrl": "https://vaalauras.com/api/releases/download/v1.0.7/VaalAurasSetup.exe"
     }
   ]
 }

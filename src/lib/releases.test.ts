@@ -130,7 +130,7 @@ test('GET /api/releases/download uses server-side indexed asset ID and hands off
       accept: headers.get('accept'),
       redirect: init?.redirect,
     });
-    if (u === `https://api.github.com/repos/dopa999/VaalAuras/releases/assets/${indexedAsset.id}`) {
+    if (u === `https://api.github.com/repos/MayuzumiSayaka/VaalAuras/releases/assets/${indexedAsset.id}`) {
       return new Response(null, {
         status: 302,
         headers: { Location: 'https://objects.githubusercontent.com/signed-temp-download?sig=abc' },

@@ -54,7 +54,7 @@ const MAX_SHOWCASE_VIDEO_BYTES = 10 * 1024 * 1024;
 const MAX_LOGIN_BODY_BYTES = 4096;
 const UPSTREAM_TIMEOUT_MS = 15_000;
 
-const DEFAULT_RELEASES_REPO = 'dopa999/VaalAuras';
+const DEFAULT_RELEASES_REPO = 'MayuzumiSayaka/VaalAuras';
 const RELEASE_TAG_RE = /^v?\d+\.\d+\.\d+(?:-[a-zA-Z0-9._-]+)?$/;
 const ALLOWED_RELEASE_ASSETS = new Set([
   'VaalAurasSetup.exe',

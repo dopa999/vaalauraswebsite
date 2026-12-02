@@ -113,8 +113,11 @@ test('GET /api/releases/download uses server-side indexed asset ID and hands off
   assert.ok(blocked);
   assert.equal(blocked.status, 404);
 
-  const indexedAsset = PUBLISHED_RELEASE_INDEX['v1.0.3']?.['vaalauras-code-win-x64.tar.gz'];
-  assert.ok(indexedAsset && indexedAsset.id > 0);
+  const assetName = 'vaalauras-code-win-x64.tar.gz';
+  const indexedRelease = Object.entries(PUBLISHED_RELEASE_INDEX).find(([, assets]) => assets[assetName]?.id > 0);
+  assert.ok(indexedRelease, 'The release index must include a Windows delta archive.');
+  const [tag, assets] = indexedRelease;
+  const indexedAsset = assets[assetName];
 
   const originalFetch = globalThis.fetch;
   const calls: Array<{ url: string; auth: string | null; accept: string | null; redirect?: RequestRedirect }> = [];
@@ -127,7 +130,7 @@ test('GET /api/releases/download uses server-side indexed asset ID and hands off
       accept: headers.get('accept'),
       redirect: init?.redirect,
     });
-    if (u.endsWith(`/releases/assets/${indexedAsset.id}`)) {
+    if (u === `https://api.github.com/repos/dopa999/VaalAuras/releases/assets/${indexedAsset.id}`) {
       return new Response(null, {
         status: 302,
         headers: { Location: 'https://objects.githubusercontent.com/signed-temp-download?sig=abc' },
@@ -138,7 +141,7 @@ test('GET /api/releases/download uses server-side indexed asset ID and hands off
 
   try {
     const res = await handleApiRequest(
-      new Request('https://vaalauras.com/api/releases/download/v1.0.3/vaalauras-code-win-x64.tar.gz'),
+      new Request(`https://vaalauras.com/api/releases/download/${encodeURIComponent(tag)}/${assetName}`),
       env
     );
     assert.ok(res);
@@ -295,7 +298,7 @@ test('GET /api/releases/download rejects prereleases, negative-caches 404s, and 
     assert.equal(miss2?.status, 404);
     assert.equal(calls.length, 1);
 
-    // Overriding GITHUB_RELEASES_REPO must NOT use indexed asset IDs from MayuzumiSayaka/cucky.
+    // Overriding GITHUB_RELEASES_REPO must use asset IDs from the override repository.
     const overrideRes = await handleApiRequest(
       new Request('https://vaalauras.com/api/releases/download/v1.0.4/VaalAurasSetup.exe'),
       { GITHUB_RELEASES_TOKEN: 'ghp_test', GITHUB_RELEASES_REPO: 'dopalone666/VaalAurasReleases' }

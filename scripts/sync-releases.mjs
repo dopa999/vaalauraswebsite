@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sync published GitHub Release metadata from MayuzumiSayaka/cucky into:
+ * Sync published GitHub Release metadata from dopa999/VaalAuras into:
  *   1. public/api/releases/latest        — static JSON served by Cloudflare Assets (0 Worker requests)
  *   2. src/generated/releaseIndex.ts     — server-side allowlisted asset ID map bundled into the Worker
  *                                          so downloads skip the extra GitHub release lookup API call.
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-const REPO = (process.env.GITHUB_RELEASES_REPO || 'MayuzumiSayaka/cucky').trim();
+const REPO = (process.env.GITHUB_RELEASES_REPO || 'dopa999/VaalAuras').trim();
 const ORIGIN = (process.env.PUBLIC_ORIGIN || 'https://vaalauras.com').trim().replace(/\/+$/, '');
 const TOKEN = (process.env.GITHUB_RELEASES_TOKEN || process.env.GITHUB_TOKEN || '').trim();
 const TARGET_TAG = (process.env.RELEASE_TAG || '').trim();

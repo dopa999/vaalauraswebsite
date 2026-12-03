@@ -44,6 +44,7 @@ const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 const SITE_KV_KEY = 'content:site:v1';
 const CHANGELOG_KV_KEY = 'content:changelogs:v1';
+const CHANGELOG_DELETED_KV_KEY = 'content:changelogs:deleted:v1';
 const GUIDE_KV_KEY = 'content:guides:v1';
 const MEDIA_KV_PREFIX = 'media:v1:';
 const MEDIA_BIN_KV_PREFIX = 'media:bin:v1:';
@@ -441,9 +442,58 @@ async function loadSite(env: WorkerEnv): Promise<SiteSettings> {
   };
 }
 
+const CHANGELOG_SEMVER_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)(?:[.-]?(\d+))?)?$/i;
+const CHANGELOG_PRERELEASE_RANK: Record<string, number> = { alpha: 0, beta: 1, rc: 2 };
+
+function normalizeChangelogVersion(version: string): string {
+  return String(version || '').trim().toLowerCase().replace(/^v/, '');
+}
+
+function parseChangelogSemver(version: string): number[] | null {
+  const m = String(version || '').trim().match(CHANGELOG_SEMVER_RE);
+  if (!m) return null;
+  const stage = m[4] ? (CHANGELOG_PRERELEASE_RANK[m[4].toLowerCase()] ?? 0) : 3;
+  const stageNum = m[5] ? Number(m[5]) : 0;
+  return [Number(m[1]), Number(m[2]), Number(m[3]), stage, stageNum];
+}
+
+function compareChangelogOrder(a: ChangelogPost, b: ChangelogPost): number {
+  const va = parseChangelogSemver(a.version);
+  const vb = parseChangelogSemver(b.version);
+  if (va && vb) {
+    for (let i = 0; i < va.length; i += 1) {
+      if (va[i] !== vb[i]) return vb[i] - va[i];
+    }
+  }
+  return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+}
+
+async function loadStoredChangelogs(env: WorkerEnv): Promise<ChangelogPost[]> {
+  const data = await loadJson<unknown>(env, CHANGELOG_KV_KEY, []);
+  return Array.isArray(data) ? (data as ChangelogPost[]) : [];
+}
+
+async function loadDeletedChangelogIds(env: WorkerEnv): Promise<Set<string>> {
+  const data = await loadJson<unknown>(env, CHANGELOG_DELETED_KV_KEY, []);
+  return new Set(Array.isArray(data) ? data.filter((x): x is string => typeof x === 'string') : []);
+}
+
 async function loadChangelogs(env: WorkerEnv): Promise<ChangelogPost[]> {
-  const data = await loadJson<unknown>(env, CHANGELOG_KV_KEY, DEFAULT_CHANGELOG_POSTS);
-  return Array.isArray(data) ? (data as ChangelogPost[]) : DEFAULT_CHANGELOG_POSTS;
+  const [kvPosts, deleted] = await Promise.all([
+    loadStoredChangelogs(env),
+    loadDeletedChangelogIds(env),
+  ]);
+  const seenIds = new Set(kvPosts.map((p) => p.id));
+  const seenVersions = new Set(kvPosts.map((p) => normalizeChangelogVersion(p.version)).filter(Boolean));
+  const merged = [...kvPosts];
+  for (const seed of DEFAULT_CHANGELOG_POSTS) {
+    if (deleted.has(seed.id) || seenIds.has(seed.id)) continue;
+    const normVer = normalizeChangelogVersion(seed.version);
+    if (normVer && seenVersions.has(normVer)) continue;
+    merged.push(seed);
+  }
+  merged.sort(compareChangelogOrder);
+  return merged;
 }
 
 async function loadGuides(env: WorkerEnv): Promise<GuideArticle[]> {
@@ -864,8 +914,9 @@ export async function handleApiRequest(
       createdAt: now,
       updatedAt: now,
     };
-    const posts = [post, ...existing];
-    await env.CONTENT_KV.put(CHANGELOG_KV_KEY, JSON.stringify(posts));
+    const stored = await loadStoredChangelogs(env);
+    await env.CONTENT_KV.put(CHANGELOG_KV_KEY, JSON.stringify([post, ...stored]));
+    const posts = await loadChangelogs(env);
     return jsonResponse({ post, posts }, 201);
   }
 
@@ -877,12 +928,19 @@ export async function handleApiRequest(
 
     const id = changelogMatch[1];
     const existing = await loadChangelogs(env);
-    const idx = existing.findIndex((p) => p.id === id);
-    if (idx === -1) return jsonResponse({ error: 'Changelog post not found.' }, 404);
+    const current = existing.find((p) => p.id === id);
+    if (!current) return jsonResponse({ error: 'Changelog post not found.' }, 404);
 
+    const stored = await loadStoredChangelogs(env);
     if (method === 'DELETE') {
-      const posts = existing.filter((p) => p.id !== id);
-      await env.CONTENT_KV.put(CHANGELOG_KV_KEY, JSON.stringify(posts));
+      const nextStored = stored.filter((p) => p.id !== id);
+      await env.CONTENT_KV.put(CHANGELOG_KV_KEY, JSON.stringify(nextStored));
+      if (DEFAULT_CHANGELOG_POSTS.some((p) => p.id === id)) {
+        const deleted = await loadDeletedChangelogIds(env);
+        deleted.add(id);
+        await env.CONTENT_KV.put(CHANGELOG_DELETED_KV_KEY, JSON.stringify([...deleted]));
+      }
+      const posts = await loadChangelogs(env);
       return jsonResponse({ ok: true, posts });
     }
 
@@ -890,12 +948,14 @@ export async function handleApiRequest(
     if (!validated.ok) return jsonResponse({ error: validated.error }, 400);
 
     const post: ChangelogPost = {
-      ...existing[idx],
+      ...current,
       ...validated.data,
       updatedAt: new Date().toISOString(),
     };
-    const posts = existing.map((p, i) => (i === idx ? post : p));
-    await env.CONTENT_KV.put(CHANGELOG_KV_KEY, JSON.stringify(posts));
+    const storedIdx = stored.findIndex((p) => p.id === id);
+    const nextStored = storedIdx === -1 ? [post, ...stored] : stored.map((p, i) => (i === storedIdx ? post : p));
+    await env.CONTENT_KV.put(CHANGELOG_KV_KEY, JSON.stringify(nextStored));
+    const posts = await loadChangelogs(env);
     return jsonResponse({ post, posts });
   }
 

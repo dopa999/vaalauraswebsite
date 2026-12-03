@@ -193,17 +193,19 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
-    id: 'release-v1-0-0',
-    version: 'v1.0.0',
+    id: 'release-v1-0-8',
+    version: 'v1.0.8',
     category: 'Core',
-    publishedAt: '22 November 2026',
-    summary: 'Initial VaalAuras release.',
+    publishedAt: '2 December 2026',
+    summary: 'Better debuff timer reading and smoother graphics card detection.',
     body: [
-      '## Core',
-      '- Core aura tracking presets and quick layout switching inside the VaalAuras window.',
+      '## General',
+      '- Improved debuff timer reading when numbers sit close together.',
+      '- Fixed the Linux installer sometimes picking the wrong AMD graphics option on non-AMD PCs.',
+      '- Improved automatic graphics card detection so the right hardware is selected by default.',
     ].join('\n'),
-    createdAt: '2026-11-22T00:00:00.000Z',
-    updatedAt: '2026-11-22T00:00:00.000Z',
+    createdAt: '2026-12-02T14:41:51.000Z',
+    updatedAt: '2026-12-02T14:41:51.000Z',
   },
 ];
 

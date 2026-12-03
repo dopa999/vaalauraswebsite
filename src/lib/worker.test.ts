@@ -261,3 +261,58 @@ test('logout requires CSRF header, password rotation invalidates sessions, and m
   assert.equal(multi.status, 200);
   assert.deepEqual(new Uint8Array(await multi.arrayBuffer()), mp4Bytes);
 });
+
+test('changelogs merge repo releases with KV posts, keep newest first, and honor edit/delete', async () => {
+  const e = env();
+  const cookie = await login(e);
+
+  // Publish v1.0.9 via KV; repo v1.0.8 should remain visible below it in version order.
+  const created = (await handleApiRequest(
+    req('/api/content/changelogs', {
+      method: 'POST',
+      cookie,
+      body: JSON.stringify({
+        version: 'v1.0.9',
+        summary: 'New skills and smoother performance.',
+        body: '## General\n- Added new skills.',
+      }),
+    }),
+    e
+  ))!;
+  assert.equal(created.status, 201);
+  const createdJson = await created.json();
+  assert.deepEqual(
+    createdJson.posts.map((p: { version: string }) => p.version),
+    ['v1.0.9', 'v1.0.8']
+  );
+
+  // Editing the repo-seeded v1.0.8 post persists the edit in KV without duplicating it.
+  const edited = (await handleApiRequest(
+    req('/api/content/changelogs/release-v1-0-8', {
+      method: 'PUT',
+      cookie,
+      body: JSON.stringify({
+        version: 'v1.0.8',
+        summary: 'Edited summary',
+        body: '## General\n- Updated note.',
+      }),
+    }),
+    e
+  ))!;
+  assert.equal(edited.status, 200);
+  const editedJson = await edited.json();
+  assert.equal(editedJson.posts.length, 2);
+  assert.equal(editedJson.posts[1].summary, 'Edited summary');
+
+  // Deleting the repo-seeded post suppresses it on subsequent reads.
+  const deleted = (await handleApiRequest(
+    req('/api/content/changelogs/release-v1-0-8', { method: 'DELETE', cookie }),
+    e
+  ))!;
+  assert.equal(deleted.status, 200);
+  const afterDel = await (await handleApiRequest(req('/api/content/changelogs'), e))!.json();
+  assert.deepEqual(
+    afterDel.posts.map((p: { version: string }) => p.version),
+    ['v1.0.9']
+  );
+});

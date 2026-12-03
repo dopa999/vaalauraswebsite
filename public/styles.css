@@ -697,6 +697,10 @@ code {
   margin-bottom: 28px;
 }
 
+.changelog-hero .page-subtitle {
+  margin-inline: auto;
+}
+
 .changelog-hero-controls {
   margin-top: 20px;
   display: flex;

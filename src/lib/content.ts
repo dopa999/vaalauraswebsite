@@ -201,6 +201,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     body: [
       '## Resource globes',
       '- On your first launch, compare animated previews of globes and bars side by side and choose your layout. Both starter layouts are also available from Layouts in Edit Mode.',
+      '- On Windows, the layout chooser uses your app theme for its title bar and shows the VaalAuras icon.',
       '- Added two optional, resizable globes that show live values for Health, Shield, Ward, Mana, Spirit, Rage, and Darkness. To turn them on, open Settings, choose Bars, and set Resource display to Globe.',
       '- Assign resources to either globe. The halves fill from the bottom up, and the arcs fill from left to right. The right globe adds a lower arc when four resources are enabled.',
       '- The globes follow your overlay theme and resource textures. Modern uses thin black borders.',

@@ -208,6 +208,8 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Globe fills gently darken and return to their usual color when Life or Mana is low, or when Rage or Darkness is full.',
       '- Upper arc values sit just one pixel above their bars.',
       '- Resource Flow gives each globe resource a distinct, slow-moving texture, including veins for Life, frosted plates for Shield, and ink for Darkness.',
+      '- Life and Mana overflow rises from the bottom of the globe section. The new Rising Ridges texture makes overflow visible even when both fills use the same color.',
+      '- Globe mode grays out settings that only apply to bars.',
       '## Skills',
       '- Added 17 skills granted by unique items, including Fangs of Agnar and Frostflame.',
       '- Added matching icons for 14 of those skills. Radiance, Burning Effigy, and Spirits of Ngamahu can be selected by name while their icons are pending.',
@@ -216,7 +218,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
     ].join('\n'),
     createdAt: '2026-12-04T00:00:00.000Z',
-    updatedAt: '2026-12-04T18:01:53.000Z',
+    updatedAt: '2026-12-04T18:06:20.000Z',
   },
   {
     id: 'release-v1-0-8',

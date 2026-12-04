@@ -208,7 +208,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Globe fill textures pulse when Life or Mana is low, or when Rage or Darkness is full. When rim glow is enabled, the fill and rim pulse together.',
       '- Upper arc values sit just one pixel above their bars.',
       '- Resource Flow gives each globe resource a distinct, slow-moving texture, including veins for Life, frosted plates for Shield, and ink for Darkness.',
-      '- Life and Mana overflow rises from the bottom of the globe section. The new Rising Ridges texture makes overflow visible even when both fills use the same color.',
+      '- Life and Mana overflow churns like liquid in bars and globes. The new Surging globe texture rolls upward from the bottom with bright crests and splashes, even when your normal fill and overflow use the same color.',
       '- Resource appearance settings are grouped under Styling. Globe mode grays out settings that only apply to bars.',
       '## Skills',
       '- Added 17 skills granted by unique items, including Fangs of Agnar and Frostflame.',

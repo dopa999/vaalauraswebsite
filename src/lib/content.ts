@@ -205,7 +205,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- The globes follow your overlay theme and resource textures. Modern uses thin black borders.',
       '- Click a section in the preview to edit its resource. Drag any section to move the whole globe.',
       '- Manual font sizes now apply to globe labels, including the narrow arcs.',
-      '- Globe fills gently darken and return to their usual color when Life or Mana is low, or when Rage or Darkness is full.',
+      '- Globe fill textures pulse when Life or Mana is low, or when Rage or Darkness is full. When rim glow is enabled, the fill and rim pulse together.',
       '- Upper arc values sit just one pixel above their bars.',
       '- Resource Flow gives each globe resource a distinct, slow-moving texture, including veins for Life, frosted plates for Shield, and ink for Darkness.',
       '- Life and Mana overflow rises from the bottom of the globe section. The new Rising Ridges texture makes overflow visible even when both fills use the same color.',
@@ -218,7 +218,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
     ].join('\n'),
     createdAt: '2026-12-04T00:00:00.000Z',
-    updatedAt: '2026-12-04T18:06:20.000Z',
+    updatedAt: '2026-12-04T18:10:32.000Z',
   },
   {
     id: 'release-v1-0-8',

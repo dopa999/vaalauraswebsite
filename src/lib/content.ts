@@ -205,6 +205,8 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- The globes follow your overlay theme and resource textures. Modern uses thin black borders.',
       '- Click a section in the preview to edit its resource. Drag any section to move the whole globe.',
       '- Manual font sizes now apply to globe labels, including the narrow arcs.',
+      '- Globe fills pulse brightly when Life or Mana is low, or when Rage or Darkness is full.',
+      '- Upper-arc values now appear above the globes, leaving the fills clear.',
       '## Skills',
       '- Added 17 skills granted by unique items, including Fangs of Agnar and Frostflame.',
       '- Added matching icons for 14 of those skills. Radiance, Burning Effigy, and Spirits of Ngamahu can be selected by name while their icons are pending.',
@@ -213,7 +215,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
     ].join('\n'),
     createdAt: '2026-12-04T00:00:00.000Z',
-    updatedAt: '2026-12-04T16:37:13.000Z',
+    updatedAt: '2026-12-04T17:14:10.000Z',
   },
   {
     id: 'release-v1-0-8',

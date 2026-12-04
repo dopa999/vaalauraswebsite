@@ -212,6 +212,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Resource Flow gives each globe resource a distinct moving texture, including glossy blood for Life, frosted plates for Shield, and ink for Darkness.',
       '- Ward, Spirit, Rage, and Darkness now use the same animated fill as Shield by default, including in the layout preview.',
       '- Life overflow has a bright scarlet edge and red sparks under the surface. Mana uses the animated Inner Energy texture for its normal fill, with a softer glow when it overflows.',
+      '- Updated the default colors for resource bars and globes, Life overflow and low Life glow, and the skill glow.',
       '- Resource appearance settings are grouped under Styling. Globe mode grays out settings that only apply to bars.',
       '## Skills',
       '- Added 17 skills granted by unique items, including Fangs of Agnar and Frostflame.',

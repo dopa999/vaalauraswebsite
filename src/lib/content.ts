@@ -193,6 +193,23 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-10',
+    version: 'v1.0.10',
+    category: 'Core',
+    publishedAt: '4 December 2026',
+    summary: 'More skills from unique items, sharper Duelist icons, and a Read More button for update notes.',
+    body: [
+      '## Skills',
+      '- Added 17 skills granted by unique items, including Fangs of Agnar and Frostflame.',
+      '- Added matching icons for 14 of those skills. Radiance, Burning Effigy, and Spirits of Ngamahu can be selected by name while their icons are pending.',
+      '- Updated the icons for Bloodied Blade, Sand Scour, Haemorrhage, Perforate, and Cyclone.',
+      '## Update notes',
+      '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
+    ].join('\n'),
+    createdAt: '2026-12-04T00:00:00.000Z',
+    updatedAt: '2026-12-04T00:00:00.000Z',
+  },
+  {
     id: 'release-v1-0-8',
     version: 'v1.0.8',
     category: 'Core',

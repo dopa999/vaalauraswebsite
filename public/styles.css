@@ -1294,6 +1294,20 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;tra
 .btn-cta:hover{background:linear-gradient(135deg,#b64738,#7d2c2a);border-color:#ef9b74;transform:translateY(-2px);box-shadow:0 12px 35px #8d2b2344}
 .btn-secondary-cta{background:#1a1516bd;border:1px solid #806549;color:#e7c79f}
 .btn-secondary-cta:hover{background:#38241f;color:#fff1d9}
+.hero-buttons .btn-github {
+  background: #000;
+  border-color: #9c9c9c;
+  color: #fff;
+  font: 600 1.15rem/1 system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hero-buttons .btn-github img { object-fit: contain; }
+.hero-buttons .btn-github:hover {
+  background: #202020;
+  border-color: #fff;
+}
+.hero-buttons .btn-github:focus-visible { outline-color: #fff; }
 .hero-footnote{margin:40px auto 0;text-align:center}
 .home-content{position:relative;max-width:1170px;margin:76px auto 0}
 .home-section-title{font:400 clamp(2.2rem,4.5vw,3.65rem)/1.18 var(--font-display);letter-spacing:-.01em;text-align:center;margin:18px 0 12px;color:#f4e7d6}.home-section-title em,.explore-copy em{color:#d9a367;font-weight:400;font-style:normal}

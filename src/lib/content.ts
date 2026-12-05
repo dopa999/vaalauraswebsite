@@ -217,7 +217,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '## Update notes',
       '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
       '## Website',
-      '- Added a GitHub button next to Download.',
+      '- Added a black-and-white GitHub button next to Download.',
     ].join('\n'),
     createdAt: '2026-12-04T00:00:00.000Z',
     updatedAt: '2026-12-04T19:17:43.000Z',

@@ -1024,6 +1024,10 @@ code {
   margin-top: 32px;
 }
 
+.hero-configured-buttons {
+  display: contents;
+}
+
 .hero-buttons .btn-xl {
   width: auto;
   min-width: 150px;

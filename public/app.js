@@ -30,6 +30,7 @@
     selectedGuideId: null,
     editingGuideId: null,
     guideEditorOpen: false,
+    guideVideoUpload: null,
   };
 
   var contentLoading = {};
@@ -152,20 +153,28 @@
     return '';
   }
 
-  async function uploadMediaFile(file, showcase) {
+  async function uploadMediaFile(file, purpose, signal) {
+    var showcase = purpose === 'showcase';
+    var guide = purpose === 'guide';
+    var videoOnly = showcase || guide;
     var mime = inferMimeFromFile(file);
+    if (videoOnly && !/^video\//.test(mime)) {
+      throw new Error('Use an MP4 or WebM video.');
+    }
     if (!/^(?:video\/(?:mp4|webm)|image\/(?:png|jpeg|webp))$/.test(mime)) {
       throw new Error('Use MP4 (H.264) or WebM video, or PNG, JPG, or WebP image.');
     }
     if (!file || file.size === 0) {
       throw new Error('Selected file is empty.');
     }
-    if (file.size > (showcase ? 10 : 15) * 1024 * 1024) {
-      throw new Error(showcase ? 'Showcase videos can be up to 10 MB each.' : 'File is too large. Keep card videos and images under 15 MB.');
+    if (file.size > (videoOnly ? 10 : 15) * 1024 * 1024) {
+      throw new Error(videoOnly ? 'Videos can be up to 10 MB each.' : 'File is too large. Keep card videos and images under 15 MB.');
     }
-    var res = await fetch(showcase ? '/api/site/media' : '/api/media', {
+    var path = guide ? '/api/content/guide-media' : showcase ? '/api/site/media' : '/api/media';
+    var res = await fetch(path, {
       method: 'POST',
       credentials: 'same-origin',
+      signal: signal,
       headers: {
         'X-Requested-With': 'VaalAuras',
         'Content-Type': mime
@@ -410,7 +419,7 @@
           var item = selected[i];
           status.textContent = 'Preparing ' + (i + 1) + ' of ' + selected.length + '…';
           var src = videoFiles.includes(item)
-            ? (await uploadMediaFile(item, true)).url
+            ? (await uploadMediaFile(item, 'showcase')).url
             : await readUploadedSectionImage(item);
           list.push(src);
         }
@@ -544,6 +553,8 @@
     });
   }
 
+  var guideVideoTag = /^\[video\](\/api\/media\/med-[a-f0-9]{16,32}\.(?:mp4|webm))\[\/video\]$/;
+
   function renderRichBody(container, rawBody, embedVideos) {
     var lines = String(rawBody || '').split(/\r?\n/);
     var currentUl = null;
@@ -563,6 +574,19 @@
       }
 
       if (embedVideos) {
+        var uploaded = trimmed.match(guideVideoTag);
+        if (uploaded) {
+          flushUl();
+          var video = document.createElement('video');
+          video.className = 'video-frame guide-video';
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = 'metadata';
+          video.setAttribute('aria-label', 'Guide video');
+          video.src = uploaded[1];
+          container.appendChild(video);
+          continue;
+        }
         var ytId = extractYouTubeId(trimmed);
         if (ytId) {
           flushUl();
@@ -599,6 +623,7 @@
   }
 
   function openGuideEditor(article) {
+    cancelGuideVideoUpload();
     state.guideEditorOpen = true;
     state.editingGuideId = article ? article.id : null;
     setInlineFormError('guide-form-error', '');
@@ -616,14 +641,60 @@
   }
 
   function closeGuideEditor() {
+    cancelGuideVideoUpload();
     state.guideEditorOpen = false;
     state.editingGuideId = null;
     setInlineFormError('guide-form-error', '');
     show(el('guide-editor-panel'), false);
   }
 
+  function setGuideVideoUpload(controller) {
+    state.guideVideoUpload = controller;
+    el('guide-body-input').readOnly = Boolean(controller);
+    el('btn-insert-guide-video').disabled = Boolean(controller);
+    el('btn-save-guide').disabled = Boolean(controller);
+  }
+
+  function cancelGuideVideoUpload() {
+    if (state.guideVideoUpload) {
+      state.guideVideoUpload.abort();
+      setGuideVideoUpload(null);
+    }
+    setText('guide-video-status', '');
+  }
+
+  async function insertGuideVideo(event) {
+    var file = event.target.files[0];
+    event.target.value = '';
+    if (!file || !state.guideEditorOpen || el('btn-save-guide').disabled) return;
+
+    var body = el('guide-body-input');
+    var position = body.selectionEnd;
+    var controller = new AbortController();
+    setGuideVideoUpload(controller);
+    setInlineFormError('guide-form-error', '');
+    setText('guide-video-status', 'Uploading video…');
+    try {
+      var uploaded = await uploadMediaFile(file, 'guide', controller.signal);
+      if (state.guideVideoUpload !== controller) return;
+      var tag = '[video]' + uploaded.url + '[/video]';
+      if (!guideVideoTag.test(tag)) throw new Error('The upload did not return a video.');
+      var prefix = position && body.value[position - 1] !== '\n' ? '\n' : '';
+      body.setRangeText(prefix + tag + '\n', position, position, 'end');
+      setText('guide-video-status', 'Video inserted.');
+      body.focus();
+    } catch (error) {
+      if (state.guideVideoUpload !== controller) return;
+      setText('guide-video-status', '');
+      setInlineFormError('guide-form-error', error.message || 'Could not upload the video.');
+    } finally {
+      if (state.guideVideoUpload === controller) setGuideVideoUpload(null);
+    }
+  }
+
   async function saveGuideArticle(event) {
     event.preventDefault();
+    if (el('btn-save-guide').disabled) return;
     setInlineFormError('guide-form-error', '');
 
     var payload = {
@@ -1213,6 +1284,7 @@
     }
     if (valid !== 'guide') {
       document.querySelectorAll('#view-guide iframe').forEach(function (frame) { frame.src = frame.src; });
+      document.querySelectorAll('#view-guide video').forEach(function (video) { video.pause(); });
     }
     show(el('view-guide'), valid === 'guide');
     show(el('view-changelog'), valid === 'changelog');
@@ -2238,6 +2310,10 @@
       openGuideEditor(null);
     });
     el('btn-cancel-guide-edit').addEventListener('click', closeGuideEditor);
+    el('btn-insert-guide-video').addEventListener('click', function () {
+      if (!el('btn-save-guide').disabled) el('guide-video-input').click();
+    });
+    el('guide-video-input').addEventListener('change', insertGuideVideo);
     el('guide-editor-form').addEventListener('submit', saveGuideArticle);
     el('guide-search-input').addEventListener('input', function () {
       state.guideSearchQuery = this.value;

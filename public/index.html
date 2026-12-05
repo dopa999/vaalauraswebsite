@@ -306,7 +306,13 @@
                   class="text-input textarea-input"
                   placeholder="## Step 1: Open VaalAuras&#10;- Write your steps or notes here&#10;- Drop any YouTube URL on its own line below to embed a video mid-article&#10;https://www.youtube.com/watch?v=..."
                 ></textarea>
+                <div class="guide-media-actions">
+                  <button type="button" id="btn-insert-guide-video" class="btn btn-outline btn-sm">Upload video</button>
+                  <input id="guide-video-input" type="file" accept="video/mp4,video/webm,.mp4,.webm" hidden />
+                  <span id="guide-video-status" class="field-hint" role="status"></span>
+                </div>
                 <p class="field-hint">
+                  Upload an MP4 or WebM up to 10 MB to insert it at the cursor.
                   Tip: Start a line with <code>## Section</code> for headings, <code>- item</code>
                   for bullets, or paste any YouTube URL on its own line to embed a video inside the
                   article. Place <code>[img]https://i.imgur.com/IMAGE.png[/img]</code> wherever you want an image.

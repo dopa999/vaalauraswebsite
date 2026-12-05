@@ -221,6 +221,41 @@ test('homepage showcases accept four videos, with each upload capped at 10 MB', 
   assert.equal(site.home.heroImageUrl, '/assets/previous.png');
 });
 
+test('guide videos are developer uploads up to 10 MB and play from the saved body', async () => {
+  const e = env();
+  const cookie = await login(e);
+  const limit = 10 * 1024 * 1024;
+  const bytes = new Uint8Array(limit + 1);
+  bytes.set([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+  function upload(body: Uint8Array, contentType = 'video/mp4', session = cookie) {
+    return handleApiRequest(new Request('https://site.test/api/content/guide-media', {
+      method: 'POST',
+      headers: { cookie: session, 'X-Requested-With': 'VaalAuras', 'Content-Type': contentType },
+      body,
+    }), e);
+  }
+  assert.equal((await upload(bytes.subarray(0, 24), 'video/mp4', ''))?.status, 401);
+  assert.equal((await upload(bytes.subarray(0, 24), 'image/png'))?.status, 400);
+  assert.equal((await upload(bytes))?.status, 413);
+  const response = (await upload(bytes.subarray(0, limit)))!;
+  assert.equal(response.status, 201);
+  const { url } = await response.json();
+  assert.match(url, /^\/api\/media\/med-[a-f0-9]+\.mp4$/);
+  const body = `Before the video.\n[video]${url}[/video]\nAfter the video.`;
+  const saved = await handleApiRequest(req('/api/content/guides', {
+    method: 'POST',
+    body: JSON.stringify({ title: 'Guide with video', body }),
+    cookie,
+  }), e);
+  assert.equal(saved?.status, 201);
+  assert.equal((await saved!.json()).article.body, body);
+  const partial = await handleApiRequest(new Request('https://site.test' + url, {
+    headers: { Range: 'bytes=4-7' },
+  }), e);
+  assert.equal(partial?.status, 206);
+  assert.equal(await partial?.text(), 'ftyp');
+});
+
 test('logout requires CSRF header, password rotation invalidates sessions, and multi-range returns 200', async () => {
   const e = env();
   const cookie = await login(e);

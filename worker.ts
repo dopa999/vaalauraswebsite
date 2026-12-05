@@ -51,7 +51,7 @@ const MEDIA_BIN_KV_PREFIX = 'media:bin:v1:';
 const SHOWCASE_VIDEO_KV_PREFIX = 'media:showcase:v1:';
 const MAX_CONTENT_ITEMS = 100;
 const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
-const MAX_SHOWCASE_VIDEO_BYTES = 10 * 1024 * 1024;
+const MAX_INLINE_VIDEO_BYTES = 10 * 1024 * 1024;
 const MAX_LOGIN_BODY_BYTES = 4096;
 const UPSTREAM_TIMEOUT_MS = 15_000;
 
@@ -1027,14 +1027,16 @@ export async function handleApiRequest(
   /* ---- Uploaded media ---- */
 
   const showcaseUpload = pathname === '/api/site/media';
-  if (method === 'POST' && (pathname === '/api/media' || showcaseUpload)) {
+  const guideUpload = pathname === '/api/content/guide-media';
+  if (method === 'POST' && (pathname === '/api/media' || showcaseUpload || guideUpload)) {
     const denied = await requireDeveloper(request, env);
     if (denied) return denied;
     if (!env.CONTENT_KV) return jsonResponse({ error: KV_MISSING_ERROR }, 503);
 
     const rawMime = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     const spec = Object.hasOwn(ALLOWED_MEDIA_TYPES, rawMime) ? ALLOWED_MEDIA_TYPES[rawMime] : undefined;
-    if (showcaseUpload && spec?.mediaType !== 'video') {
+    const videoOnly = showcaseUpload || guideUpload;
+    if (videoOnly && spec?.mediaType !== 'video') {
       return jsonResponse({ error: 'Upload an MP4 or WebM video.' }, 400);
     }
     if (!spec) {
@@ -1044,25 +1046,34 @@ export async function handleApiRequest(
       );
     }
 
-    const limit = showcaseUpload ? MAX_SHOWCASE_VIDEO_BYTES : MAX_MEDIA_BYTES;
-    const sizeError = showcaseUpload ? 'Showcase videos can be up to 10 MB each.' : 'File too large. Keep uploaded videos and images under 15 MB.';
+    const limit = videoOnly ? MAX_INLINE_VIDEO_BYTES : MAX_MEDIA_BYTES;
+    const sizeError = guideUpload ? 'Guide videos can be up to 10 MB each.'
+      : showcaseUpload ? 'Showcase videos can be up to 10 MB each.'
+      : 'File too large. Keep uploaded videos and images under 15 MB.';
     const declaredLength = Number(request.headers.get('content-length') || '0');
     if (declaredLength > limit) {
       return jsonResponse({ error: sizeError }, 413);
     }
 
     let data: ArrayBuffer;
+    let received = 0;
     try {
-      data = await request.arrayBuffer();
+      const body = request.body?.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          received += chunk.byteLength;
+          if (received > limit) controller.error(new Error(sizeError));
+          else controller.enqueue(chunk);
+        },
+      }));
+      data = await new Response(body).arrayBuffer();
     } catch {
-      return jsonResponse({ error: 'Could not read uploaded file.' }, 400);
+      return received > limit
+        ? jsonResponse({ error: sizeError }, 413)
+        : jsonResponse({ error: 'Could not read uploaded file.' }, 400);
     }
 
     if (data.byteLength === 0) {
       return jsonResponse({ error: 'Uploaded file is empty.' }, 400);
-    }
-    if (data.byteLength > limit) {
-      return jsonResponse({ error: sizeError }, 413);
     }
     const bytes = new Uint8Array(data);
     if (!matchesMediaSignature(bytes, rawMime)) {
@@ -1078,7 +1089,7 @@ export async function handleApiRequest(
     return jsonResponse(
       {
         ok: true,
-        url: `${pathname}/${id}`,
+        url: `${showcaseUpload ? '/api/site/media' : '/api/media'}/${id}`,
         mediaType: spec.mediaType,
         contentType: rawMime,
         size: bytes.byteLength,

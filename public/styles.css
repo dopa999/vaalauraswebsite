@@ -659,6 +659,25 @@ code {
   vertical-align: middle;
 }
 
+.guide-media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.guide-media-actions .field-hint {
+  margin: 0;
+}
+
+.rich-article .guide-video {
+  display: block;
+  height: auto;
+  max-height: 70vh;
+  aspect-ratio: auto;
+}
+
 .rich-article h3 {
   margin: 24px 0 10px;
   padding-top: 16px;

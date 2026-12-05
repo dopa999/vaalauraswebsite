@@ -208,7 +208,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Updated the icons for Bloodied Blade, Sand Scour, Haemorrhage, Perforate, and Cyclone.',
       '- Newly detected skills now appear while another skill change is awaiting confirmation.',
       '- Cooldown sounds now wait for the cooldown swipe to finish.',
-      '- War Banner and other Glory skills can now be detected at 0% Glory.',
+      '- Fixed War Banner and other Glory skills sometimes missing from the overlay at 0% Glory.',
       '## Update notes',
       '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
     ].join('\n'),

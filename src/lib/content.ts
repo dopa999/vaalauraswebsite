@@ -204,7 +204,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- On Windows, the layout chooser uses your app theme for its title bar and shows the VaalAuras icon.',
       '- Added two optional, resizable globes that show live values for Health, Shield, Ward, Mana, Spirit, Rage, and Darkness. To turn them on, open Settings, choose Bars, and set Resource display to Globe.',
       '- Assign resources to either globe. The halves fill from the bottom up, and the arcs fill from left to right. The right globe adds a lower arc when four resources are enabled.',
-      '- Give either globe to a single resource. In Bars settings, pick a resource under Whole globe for the left or right globe.',
+      '- Give either globe to a single resource. In Bars settings, pick a resource under Whole globe, then use Top arc to add a second resource above it.',
       '- The globes follow your overlay theme and resource textures. Modern uses thin black borders.',
       '- Click a section in the preview to edit its resource. Drag any section to move the whole globe.',
       '- Manual font sizes now apply to globe labels, including the narrow arcs.',

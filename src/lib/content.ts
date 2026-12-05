@@ -204,6 +204,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Life and Mana have new animated fills and overflow effects.',
       '## Resources',
       '- Ward, Shield, Rage, Spirit, and Darkness have new animated fills. Health is now called Life.',
+      '- Ward now uses glowing Kalguuran runes.',
       '## Skills',
       '- Added 17 skills granted by unique items, including Fangs of Agnar and Frostflame.',
       '- Added matching icons for 14 of those skills. Radiance, Burning Effigy, and Spirits of Ngamahu can be selected by name while their icons are pending.',

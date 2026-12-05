@@ -209,6 +209,8 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Newly detected skills now appear while another skill change is awaiting confirmation.',
       '- Cooldown sounds now wait for the cooldown swipe to finish.',
       '- Fixed War Banner and other Glory skills sometimes missing from the overlay at 0% Glory.',
+      '## Hotkeys',
+      '- Default VaalAuras hotkeys now use Shift instead of Ctrl.',
       '## Update notes',
       '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
     ].join('\n'),

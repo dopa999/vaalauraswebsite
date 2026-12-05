@@ -207,6 +207,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added matching icons for 14 of those skills. Radiance, Burning Effigy, and Spirits of Ngamahu can be selected by name while their icons are pending.',
       '- Updated the icons for Bloodied Blade, Sand Scour, Haemorrhage, Perforate, and Cyclone.',
       '- Newly detected skills now appear while another skill change is awaiting confirmation.',
+      '- Cooldown sounds now wait for the cooldown swipe to finish.',
       '## Update notes',
       '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
     ].join('\n'),

@@ -209,6 +209,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added 17 skills granted by unique items, including Fangs of Agnar and Frostflame.',
       '- Added matching icons for 14 of those skills. Radiance, Burning Effigy, and Spirits of Ngamahu can be selected by name while their icons are pending.',
       '- Updated the icons for Bloodied Blade, Sand Scour, Haemorrhage, Perforate, and Cyclone.',
+      '- Updated the Knight of the Sun skill icons, including Honourbound Blade, Liberator’s Chariot, Summon Squire, and all five Standards.',
       '- Newly detected skills now appear while another skill change is awaiting confirmation.',
       '- Cooldown sounds now wait for the cooldown swipe to finish.',
       '- Fixed War Banner and other Glory skills sometimes missing from the overlay at 0% Glory.',
@@ -220,7 +221,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added a black-and-white GitHub button next to Download.',
     ].join('\n'),
     createdAt: '2026-12-04T00:00:00.000Z',
-    updatedAt: '2026-12-04T19:17:43.000Z',
+    updatedAt: '2026-12-08T10:33:49.000Z',
   },
   {
     id: 'release-v1-0-8',

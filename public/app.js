@@ -46,20 +46,14 @@
       { eyebrow: 'I / AWARENESS', title: 'See what matters.', description: 'Keep important resources and abilities within sight, without letting the interface take over your screen.', icon: 'eye', iconUrl: '', imageUrl: '' },
       { eyebrow: 'II / CONTROL', title: 'Make it yours.', description: 'Shape your setup around the way you play. Your screen, your priorities, your experience.', icon: 'sliders', iconUrl: '', imageUrl: '' },
       { eyebrow: 'III / EVOLUTION', title: 'Always improving.', description: 'Follow the changelog as the project evolves, and find walkthroughs when you need a hand.', icon: 'shield', iconUrl: '', imageUrl: '' }
-    ],
-    ctaKicker: 'YOUR NEXT STEP', ctaTitle: 'Ready to enter', ctaHighlight: 'the fray?',
-    ctaDescription: "Get started with the guide, or see what's changed in the latest updates.",
-    guideLabel: 'Explore the guide', changelogLabel: 'View changelog'
+    ]
   };
   var HOME_FIELDS = {
     logoUrl: 'home-logo-url', wordmarkUrl: 'home-wordmark-url',
     windowsDownloadUrl: 'home-windows-download-url', linuxDownloadUrl: 'home-linux-download-url',
     footnote: 'home-footnote', sectionKicker: 'home-section-kicker-input',
     sectionTitle: 'home-section-title-input', sectionHighlight: 'home-section-highlight-input',
-    sectionIntro: 'home-section-intro-input', ctaKicker: 'home-cta-kicker-input',
-    ctaTitle: 'home-cta-title-input', ctaHighlight: 'home-cta-highlight-input',
-    ctaDescription: 'home-cta-description-input', guideLabel: 'home-guide-label-input',
-    changelogLabel: 'home-changelog-label-input'
+    sectionIntro: 'home-section-intro-input'
   };
   var ICON_SVGS = {
     eye: '<svg viewBox="0 0 48 48" fill="none"><path d="M5 24s7-11 19-11 19 11 19 11-7 11-19 11S5 24 5 24Z"/><circle cx="24" cy="24" r="7"/><circle cx="24" cy="24" r="2" fill="currentColor" stroke="none"/><path d="M24 4v5M24 39v5M4 24h5M39 24h5"/></svg>',
@@ -1366,10 +1360,7 @@
     var mapped = {
       footnote: 'home-hero-footnote',
       sectionKicker: 'home-section-kicker', sectionTitle: 'home-section-title',
-      sectionHighlight: 'home-section-highlight', sectionIntro: 'home-section-intro',
-      ctaKicker: 'home-cta-kicker', ctaTitle: 'home-cta-title',
-      ctaHighlight: 'home-cta-highlight', ctaDescription: 'home-cta-description',
-      guideLabel: 'home-guide-label', changelogLabel: 'home-changelog-label'
+      sectionHighlight: 'home-section-highlight', sectionIntro: 'home-section-intro'
     };
     Object.keys(mapped).forEach(function (key) { setText(mapped[key], home[key] || ''); });
     [['heroImages', 'heroImageUrl', 'home-hero-media'],
@@ -1484,7 +1475,6 @@
       card.appendChild(lower);
       grid.appendChild(card);
     });
-    show(el('home-explore-panel'), Boolean(home.ctaKicker || home.ctaTitle || home.ctaHighlight || home.ctaDescription));
 
     if (heroWordmark) heroWordmark.alt = site.title || 'VaalAuras';
     setText('site-footer-text', site.footer || '');
@@ -1883,7 +1873,7 @@
       var field = el(HOME_FIELDS[key]);
       if (field) result[key] = field.value;
       return result;
-    }, {});
+    }, Object.assign({}, currentSite().home));
     homePayload.features = state.homeDraftFeatures;
     homePayload.heroImages = state.homeDraftImages.heroImages;
     homePayload.heroImageUrl = state.homeDraftImages.heroImages[0] || '';

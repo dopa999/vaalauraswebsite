@@ -220,9 +220,10 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added a Read More button that opens the full notes on the website when they are too long to fit in the app.',
       '## Website',
       '- Added a black-and-white GitHub button next to Download.',
+      '- Removed the extra Guide and Changelog banner from the homepage.',
     ].join('\n'),
     createdAt: '2026-12-04T00:00:00.000Z',
-    updatedAt: '2026-12-08T10:37:21.000Z',
+    updatedAt: '2026-12-08T11:47:05.000Z',
   },
   {
     id: 'release-v1-0-8',

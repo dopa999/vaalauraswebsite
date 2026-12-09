@@ -211,6 +211,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Updated the icons for Bloodied Blade, Sand Scour, Haemorrhage, Perforate, and Cyclone.',
       '- Updated the Knight of the Sun skill icons, including Honourbound Blade, Liberator’s Chariot, Summon Squire, and all five Standards.',
       '- Added six Assassin and Infiltrator skills with matching icons, and updated the Dart Traps icon.',
+      '- Added five sword skills with temporary icons.',
       '- Newly detected skills now appear while another skill change is awaiting confirmation.',
       '- Cooldown sounds now wait for the cooldown swipe to finish.',
       '- Fixed War Banner and other Glory skills sometimes missing from the overlay at 0% Glory.',
@@ -223,7 +224,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Removed the extra Guide and Changelog banner from the homepage.',
     ].join('\n'),
     createdAt: '2026-12-04T00:00:00.000Z',
-    updatedAt: '2026-12-08T11:47:05.000Z',
+    updatedAt: '2026-12-09T09:18:42.922Z',
   },
   {
     id: 'release-v1-0-8',

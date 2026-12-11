@@ -213,6 +213,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added six Assassin and Infiltrator skills with matching icons, and updated the Dart Traps icon.',
       '- Added 21 skills from the Path of Exile 2 skill list, including Cobra Lash and Weaver\'s Trap.',
       '- Updated four skill names to match the game, including Galvanic Rounds and Projected Mirage.',
+      '- Updated the spelling of Kelari\'s Judgement.',
       '- Updated sword, dagger, and trap icons with artwork from PoE2DB, including the five sword skills that had temporary icons.',
       '- Newly detected skills now appear while another skill change is awaiting confirmation.',
       '- Cooldown sounds now wait for the cooldown swipe to finish.',
@@ -226,7 +227,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Removed the extra Guide and Changelog banner from the homepage.',
     ].join('\n'),
     createdAt: '2026-12-04T00:00:00.000Z',
-    updatedAt: '2026-12-11T09:20:39.081Z',
+    updatedAt: '2026-12-11T09:45:04.726Z',
   },
   {
     id: 'release-v1-0-8',

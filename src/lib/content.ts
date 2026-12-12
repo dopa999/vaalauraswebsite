@@ -197,8 +197,10 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     version: 'v1.0.11',
     category: 'Core',
     publishedAt: '12 December 2026',
-    summary: 'Choose which skill slots appear on your overlay.',
+    summary: 'Choose which skill slots appear on your overlay and enjoy smoother globe borders.',
     body: [
+      '## Resource globes',
+      '- Smoothed the edges of globe borders in the Modern theme.',
       '## Skills',
       '- Under Skills, uncheck Show beside any skill you want to hide. Its settings stay saved.',
       '- Check Show to bring a skill back, or use Show all slots to bring them all back at once.',

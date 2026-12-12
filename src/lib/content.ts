@@ -193,6 +193,20 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-11',
+    version: 'v1.0.11',
+    category: 'Core',
+    publishedAt: '12 December 2026',
+    summary: 'Choose which skill slots appear on your overlay.',
+    body: [
+      '## Skills',
+      '- Under Skills, uncheck Show beside any skill you want to hide. Its settings stay saved.',
+      '- Check Show to bring a skill back, or use Show all slots to bring them all back at once.',
+    ].join('\n'),
+    createdAt: '2026-12-12T00:00:00.000Z',
+    updatedAt: '2026-12-12T00:00:00.000Z',
+  },
+  {
     id: 'release-v1-0-10',
     version: 'v1.0.10',
     category: 'Core',

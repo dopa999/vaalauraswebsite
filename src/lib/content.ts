@@ -200,7 +200,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     summary: 'Choose which skill slots appear on your overlay and enjoy smoother globe borders.',
     body: [
       '## Resource globes',
-      '- Smoothed the inside of Modern globe borders and removed bright specks along the outer edge.',
+      '- Modern globes have a slightly thicker black border. On Windows, the outer edge blends smoothly into the game.',
       '## Skills',
       '- Under Skills, uncheck Show beside any skill you want to hide. Its settings stay saved.',
       '- Check Show to bring a skill back, or use Show all slots to bring them all back at once.',

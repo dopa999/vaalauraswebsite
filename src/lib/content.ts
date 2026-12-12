@@ -197,8 +197,10 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     version: 'v1.0.11',
     category: 'Core',
     publishedAt: '12 December 2026',
-    summary: 'Choose which skill slots appear on your overlay and enjoy smoother globe borders.',
+    summary: 'Choose which skill slots appear on your overlay. Resource text and globe borders now look smoother.',
     body: [
+      '## Resource text',
+      '- Numbers and labels on resource bars and globes have smoother edges and a thin dark outline to make them easier to read.',
       '## Resource globes',
       '- Modern globes have a slightly thicker black border. On Windows, the outer edge blends smoothly into the game.',
       '## Skills',

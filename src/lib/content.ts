@@ -201,6 +201,9 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     body: [
       '## Resource text',
       '- Numbers and labels on resource bars and globes have smoother edges and a thin dark outline to make them easier to read.',
+      '- Valour can now appear as a resource bar or be assigned to a globe.',
+      '## Overlay',
+      '- The overlay hides during NPC dialogue and returns when the dialogue closes.',
       '## Resource globes',
       '- Modern globes have a slightly thicker black border. On Windows, the outer edge blends smoothly into the game.',
       '## Skills',

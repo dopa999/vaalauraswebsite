@@ -208,6 +208,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '## Resource globes',
       '- Modern globes have a slightly thicker black border. On Windows, the outer edge blends smoothly into the game.',
       '## Skills',
+      '- Under Skills, open Assignments and turn off Show skill change alerts to hide popups for changed skills and empty slots.',
       '- Under Skills, uncheck Show beside any skill you want to hide. Its settings stay saved.',
       '- Check Show to bring a skill back, or use Show all slots to bring them all back at once.',
       '- Shock and Awe now shows its Glory progress and supports a sound alert when Glory is full.',

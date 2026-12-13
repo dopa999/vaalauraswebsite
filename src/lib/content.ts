@@ -210,7 +210,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Under Skills, uncheck Show beside any skill you want to hide. Its settings stay saved.',
       '- Check Show to bring a skill back, or use Show all slots to bring them all back at once.',
       '- Shock and Awe now shows its Glory progress and supports a sound alert when Glory is full.',
-      '- Fixed the Glory counter sometimes missing the yellow outline on Shock and Awe in the Q slot.',
+      '- Fixed Shock and Awe sometimes showing 0% Glory while charging or ready to use.',
       '## Buffs',
       '- Added 91 entries and their icons to the Buffs list, and restored the missing Grim Bargain icon.',
     ].join('\n'),

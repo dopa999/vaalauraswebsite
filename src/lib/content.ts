@@ -204,6 +204,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Valour can now appear as a resource bar or be assigned to a globe.',
       '## Overlay',
       '- The overlay hides during NPC dialogue even when the box opens off center, and returns when the dialogue closes.',
+      '- The overlay also hides while the Gemcutting window is open.',
       '## Resource globes',
       '- Modern globes have a slightly thicker black border. On Windows, the outer edge blends smoothly into the game.',
       '## Skills',

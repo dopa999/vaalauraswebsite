@@ -206,6 +206,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Checking resources, skills, buffs, debuffs, charms, flasks and menus now uses less CPU.',
       '- Cooldown animations redraw only the parts that change to help reduce stutters during combat.',
       '- On Windows, the overlay gives back unused RAM after it finishes starting up.',
+      '- If RAM use stays at 250 MB or more, the Windows overlay waits for a break in gameplay before asking Windows to free memory. This can happen at most once every two minutes.',
       '- The overlay no longer checks for NPC conversations, which reduces CPU use during gameplay.',
       '- The overlay also hides while the Gemcutting window is open.',
       '## Resource globes',

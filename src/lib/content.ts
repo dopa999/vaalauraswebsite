@@ -193,10 +193,10 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
-    id: 'release-v1-0-11',
-    version: 'v1.0.11',
+    id: 'release-v1-0-12',
+    version: 'v1.0.12',
     category: 'Core',
-    publishedAt: '12 December 2026',
+    publishedAt: 'Upcoming',
     summary: 'Choose which skill slots appear on your overlay. Resource text and globe borders now look smoother.',
     body: [
       '## Resource text',
@@ -220,8 +220,25 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '## Buffs',
       '- Added 91 entries and their icons to the Buffs list, and restored the missing Grim Bargain icon.',
     ].join('\n'),
-    createdAt: '2026-12-12T00:00:00.000Z',
-    updatedAt: '2026-12-12T00:00:00.000Z',
+    createdAt: '2026-12-15T00:00:00.000Z',
+    updatedAt: '2026-12-15T00:00:00.000Z',
+  },
+  {
+    id: 'release-v1-0-11',
+    version: 'v1.0.11',
+    category: 'Core',
+    publishedAt: '11 December 2026',
+    summary: 'Customize resource globes and track more skills on your overlay.',
+    body: [
+      '## Resources',
+      '- Choose whether a globe shows one resource or several, and customize the animated fills.',
+      '## Skills',
+      '- Added Assassin and Infiltrator skills and updated weapon skill icons.',
+      '- Improved detection of Glory skills when Glory is empty.',
+      '- Cooldown sounds now play when the cooldown swipe finishes.',
+    ].join('\n'),
+    createdAt: '2026-12-11T00:00:00.000Z',
+    updatedAt: '2026-12-15T00:00:00.000Z',
   },
   {
     id: 'release-v1-0-10',

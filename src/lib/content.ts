@@ -193,6 +193,21 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-15',
+    version: 'v1.0.15',
+    category: 'Core',
+    publishedAt: 'Upcoming',
+    summary: 'Improved Life tracking during overflow. Glory skills can stay lit while ready.',
+    body: [
+      '## Life',
+      '- The overlay checks low Life readings again and leaves more room for extra digits when Life rises above its maximum.',
+      '## Glory skills',
+      '- If you choose a glow for a Glory skill, it stays on at 100% until you spend Glory. This also works when the percentage is hidden.',
+    ].join('\n'),
+    createdAt: '2026-12-15T16:21:19.501Z',
+    updatedAt: '2026-12-15T16:21:19.501Z',
+  },
+  {
     id: 'release-v1-0-14',
     version: 'v1.0.14',
     category: 'Core',

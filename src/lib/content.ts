@@ -193,6 +193,28 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-14',
+    version: 'v1.0.14',
+    category: 'Core',
+    publishedAt: '15 December 2026',
+    summary: 'Added Eclipse Glory tracking with a clockwise Glory bar on skill slots, fixed older layout imports, cut CPU usage on animated fills, and halved the asset download size.',
+    body: [
+      '## Skills & Glory',
+      '- Added Eclipse to Glory skill tracking, including dimming, Full Glory ready glow, and Full Glory sound alerts.',
+      '- Glory skills now show a golden progress bar moving clockwise around the skill icon on your overlay as Glory fills from 0% to 100%, even if cooldown text is turned off.',
+      '## Resources & Layouts',
+      '- Fixed older layout share codes (from v1.0.10 and v1.0.11) failing to import.',
+      '- Valour can now be toggled and shown in Globe mode instead of being hidden when a right-globe slot is available.',
+      '- Improved the default Bars starter layout so Darkness starts enabled and lined up with the rest of your right-side bars.',
+      '- Fixed a rare issue where an unreadable settings file could trigger the first-launch wizard and reset your saved settings.',
+      '## Performance & Download Size',
+      '- Fixed animated bar and globe fills recomputing every frame, noticeably lowering CPU usage while resource fills animate.',
+      '- Removed unused duplicate buff icon files, cutting the asset download size by more than half.',
+    ].join('\n'),
+    createdAt: '2026-12-15T14:55:00.000Z',
+    updatedAt: '2026-12-15T14:55:00.000Z',
+  },
+  {
     id: 'release-v1-0-13',
     version: 'v1.0.13',
     category: 'Core',

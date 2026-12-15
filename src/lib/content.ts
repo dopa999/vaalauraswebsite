@@ -193,10 +193,28 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-13',
+    version: 'v1.0.13',
+    category: 'Core',
+    publishedAt: '15 December 2026',
+    summary: 'Fixed Darkness tracking and stopped unwanted skill change pop-ups in town or while holding Ctrl.',
+    body: [
+      '## Resources',
+      '- Fixed Darkness not showing up after a loading screen or disappearing when Rage is turned off.',
+      '- Fixed Mana and Spirit misreading (such as showing 0 / 6) when Darkness appears after you use a Darkness skill.',
+      '- Widened the default right-side resource scan area so wider resource names like Darkness and Valour are no longer cut off.',
+      '## Skills',
+      '- Stopped the "Different skills detected" pop-up from appearing while you are in town or a hideout.',
+      '- Stopped the "Different skills detected" pop-up from appearing when you hold Ctrl to use your secondary skill bar or Ctrl-click items.',
+    ].join('\n'),
+    createdAt: '2026-12-15T14:12:00.000Z',
+    updatedAt: '2026-12-15T14:12:00.000Z',
+  },
+  {
     id: 'release-v1-0-12',
     version: 'v1.0.12',
     category: 'Core',
-    publishedAt: 'Upcoming',
+    publishedAt: '15 December 2026',
     summary: 'Choose which skill slots appear on your overlay. Resource text and globe borders now look smoother.',
     body: [
       '## Resource text',

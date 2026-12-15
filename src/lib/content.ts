@@ -203,6 +203,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Numbers and labels on resource bars and globes have smoother edges and a thin dark outline to make them easier to read.',
       '- Valour can now appear as a resource bar or be assigned to a globe.',
       '## Overlay',
+      '- Checking resource bars, skill cooldowns and menus now uses less CPU to help keep gameplay smooth.',
       '- The overlay no longer checks for NPC conversations, which reduces CPU use during gameplay.',
       '- The overlay also hides while the Gemcutting window is open.',
       '## Resource globes',

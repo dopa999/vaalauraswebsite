@@ -204,7 +204,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- If the overlay repeatedly fails to read Life, it clears the old number until it can read Life again.',
       '- Fixed a problem where the Life bar could get stuck after a big hit while Life was above 100% and quickly started recovering.',
       '- The overlay checks low Life readings again and leaves more room for extra digits when Life rises above its maximum.',
-      '- The overlay ignores Corrupted Blood and its number when they appear above Life.',
+      '- The overlay ignores Corrupted Blood and its number even when the skull covers part of the name. This helps keep your Life percentage accurate.',
       '## Buffs',
       '- Added Sandblast to the list of buffs you can track.',
       '- Fixed a problem where the stack count could hide part of the Slicing Winds icon and stop the overlay from recognizing it.',
@@ -214,7 +214,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- If you choose a glow for a Glory skill, it stays on at 100% until you spend Glory. This also works when the percentage is hidden.',
     ].join('\n'),
     createdAt: '2026-12-15T16:21:19.501Z',
-    updatedAt: '2026-12-16T09:52:10.000Z',
+    updatedAt: '2026-12-16T12:10:00.000Z',
   },
   {
     id: 'release-v1-0-14',

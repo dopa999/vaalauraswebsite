@@ -200,7 +200,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     summary: 'Added Glory tracking for Sandblast and improved Life and Slicing Winds tracking. Glory skills can stay lit while ready.',
     body: [
       '## Life',
-      '- The Life bar now checks for missing digits at every percentage. This helps prevent readings like 18% when your Life is actually 136%.',
+      '- The Life bar now reads each digit on both sides of the slash separately. This helps prevent Life from showing 1% or jumping to a huge percentage during combat.',
       '- If the overlay repeatedly fails to read Life, it clears the old number until it can read Life again.',
       '- Fixed a problem where the Life bar could get stuck after a big hit while Life was above 100% and quickly started recovering.',
       '- The overlay checks low Life readings again and leaves more room for extra digits when Life rises above its maximum.',
@@ -214,7 +214,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- If you choose a glow for a Glory skill, it stays on at 100% until you spend Glory. This also works when the percentage is hidden.',
     ].join('\n'),
     createdAt: '2026-12-15T16:21:19.501Z',
-    updatedAt: '2026-12-16T09:34:38.000Z',
+    updatedAt: '2026-12-16T09:52:10.000Z',
   },
   {
     id: 'release-v1-0-14',

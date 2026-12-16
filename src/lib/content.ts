@@ -205,6 +205,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- The overlay checks low Life readings again and leaves more room for extra digits when Life rises above its maximum.',
       '- The overlay ignores Corrupted Blood and its number when they appear above Life.',
       '## Buffs',
+      '- Added Sandblast to the list of buffs you can track.',
       '- Fixed a problem where the stack count could hide part of the Slicing Winds icon and stop the overlay from recognizing it.',
       '## Glory skills',
       '- Sandblast now shows Glory progress and supports the ready glow and sound alert.',
@@ -212,7 +213,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- If you choose a glow for a Glory skill, it stays on at 100% until you spend Glory. This also works when the percentage is hidden.',
     ].join('\n'),
     createdAt: '2026-12-15T16:21:19.501Z',
-    updatedAt: '2026-12-16T09:01:15.326Z',
+    updatedAt: '2026-12-16T09:11:00.000Z',
   },
   {
     id: 'release-v1-0-14',

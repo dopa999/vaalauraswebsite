@@ -207,10 +207,11 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Fixed a problem where the stack count could hide part of the Slicing Winds icon and stop the overlay from recognizing it.',
       '## Glory skills',
       '- Sandblast now shows Glory progress and supports the ready glow and sound alert.',
+      '- Fixed a problem where the Glory percentage could stop at 62% as the yellow border moved up the left side of the icon.',
       '- If you choose a glow for a Glory skill, it stays on at 100% until you spend Glory. This also works when the percentage is hidden.',
     ].join('\n'),
     createdAt: '2026-12-15T16:21:19.501Z',
-    updatedAt: '2026-12-16T08:46:51.256Z',
+    updatedAt: '2026-12-16T08:55:00.000Z',
   },
   {
     id: 'release-v1-0-14',

@@ -200,6 +200,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     summary: 'Added Glory tracking for Sandblast and improved Life and Slicing Winds tracking. Glory skills can stay lit while ready.',
     body: [
       '## Life',
+      '- Fixed a problem where the Life bar could show only a few percent when Life was above its maximum.',
       '- Fixed a problem where the Life bar could get stuck after a big hit while Life was above 100% and quickly started recovering.',
       '- The overlay checks low Life readings again and leaves more room for extra digits when Life rises above its maximum.',
       '- The overlay ignores Corrupted Blood and its number when they appear above Life.',
@@ -211,7 +212,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- If you choose a glow for a Glory skill, it stays on at 100% until you spend Glory. This also works when the percentage is hidden.',
     ].join('\n'),
     createdAt: '2026-12-15T16:21:19.501Z',
-    updatedAt: '2026-12-16T08:55:00.000Z',
+    updatedAt: '2026-12-16T09:01:15.326Z',
   },
   {
     id: 'release-v1-0-14',

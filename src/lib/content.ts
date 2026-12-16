@@ -211,6 +211,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Improved how the overlay reads numbers on buffs such as Umbral Soul, Stone Ward and Scrap Collector.',
       '- Fixed a problem where the stack count could hide part of the Slicing Winds icon and stop the overlay from recognizing it.',
       '## Skills',
+      '- Fixed a problem where Glory could show 21% on Q or other skill slots even as the yellow border kept filling. Nightmare and Rain of Steel are also easier to detect at 0% Glory.',
       "- Removed duplicate names, two support gems and an unused skill from the skill picker. Look for Ruzhan's Gambit and Spirit of Ngamahu under their current names.",
       '- Intimidate now appears in the Warcry counter so you can track your remaining empowered attacks.',
       "- Sandblast, Rain of Steel, Liberator's Chariot and Nightmare now show Glory progress and support the ready glow and sound alert.",

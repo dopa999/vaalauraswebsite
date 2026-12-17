@@ -207,6 +207,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- You can now turn on a Corrupted Blood bar in resource settings. It appears when you have Corrupted Blood and disappears when it clears.',
       '- Life, Shield and Ward now follow the numbers when Corrupted Blood moves them on screen, even if you leave its bar off.',
       '## Buffs',
+      '- Fixed the glow color picker and filter messages showing internal names on custom buff and debuff bars.',
       '- Added Sandblast to the list of buffs you can track.',
       '- Fixed the category filters for 14 buffs. You can now find Bone Offering under Bone, Ice-Tipped Arrows under Fragment and Raging Spirits under Undead.',
       '- Improved how the overlay reads numbers on buffs such as Umbral Soul, Stone Ward and Scrap Collector.',
@@ -221,7 +222,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- If you choose a glow for a Glory skill, it stays on at 100% until you spend Glory. This also works when the percentage is hidden.',
     ].join('\n'),
     createdAt: '2026-12-15T16:21:19.501Z',
-    updatedAt: '2026-12-17T09:00:00.000Z',
+    updatedAt: '2026-12-17T12:55:58.000Z',
   },
   {
     id: 'release-v1-0-14',

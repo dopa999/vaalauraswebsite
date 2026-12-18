@@ -221,6 +221,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Improved how the overlay reads numbers on buffs such as Umbral Soul, Stone Ward and Scrap Collector.',
       '- Fixed a problem where the stack count could hide part of the Slicing Winds icon and stop the overlay from recognizing it.',
       '## Skills',
+      '- Glory now checks the skill border again if the counter gets stuck partway through a charge. It also recalibrates when you visit a town or hideout.',
       '- Fixed Glory getting stuck at 21% on Q and other skill slots when bright artwork made the yellow border hard to see. Nearby skills are also less likely to throw off the reading as Glory starts to fill.',
       '- Nightmare and Rain of Steel are easier to detect at 0% Glory.',
       "- Removed duplicate names, two support gems and an unused skill from the skill picker. Look for Ruzhan's Gambit and Spirit of Ngamahu under their current names.",
@@ -230,7 +231,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- If you choose a glow for a Glory skill, it stays on at 100% until you spend Glory. This also works when the percentage is hidden.',
     ].join('\n'),
     createdAt: '2026-12-15T16:21:19.501Z',
-    updatedAt: '2026-12-18T07:21:00.000Z',
+    updatedAt: '2026-12-18T14:16:00.000Z',
   },
   {
     id: 'release-v1-0-14',

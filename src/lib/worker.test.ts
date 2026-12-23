@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleApiRequest, type WorkerEnv, type KVNamespaceLike } from '../../worker';
+import { DEFAULT_CHANGELOG_POSTS } from './content';
 
 function makeKv(): KVNamespaceLike {
   const map = new Map<string, string | ArrayBuffer>();
@@ -300,8 +301,10 @@ test('logout requires CSRF header, password rotation invalidates sessions, and m
 test('changelogs merge repo releases with KV posts, keep newest first, and honor edit/delete', async () => {
   const e = env();
   const cookie = await login(e);
+  const seededVersions = DEFAULT_CHANGELOG_POSTS.map((p) => p.version);
+  const expectedMerged = [...seededVersions.filter((v) => v !== 'v1.0.8'), 'v1.0.9', 'v1.0.8'];
 
-  // Publish v1.0.9 via KV; repo v1.0.8 should remain visible below it in version order.
+  // Publish v1.0.9 via KV; repo releases should remain visible around it in version order.
   const created = (await handleApiRequest(
     req('/api/content/changelogs', {
       method: 'POST',
@@ -318,7 +321,7 @@ test('changelogs merge repo releases with KV posts, keep newest first, and honor
   const createdJson = await created.json();
   assert.deepEqual(
     createdJson.posts.map((p: { version: string }) => p.version),
-    ['v1.0.9', 'v1.0.8']
+    expectedMerged
   );
 
   // Editing the repo-seeded v1.0.8 post persists the edit in KV without duplicating it.
@@ -336,8 +339,11 @@ test('changelogs merge repo releases with KV posts, keep newest first, and honor
   ))!;
   assert.equal(edited.status, 200);
   const editedJson = await edited.json();
-  assert.equal(editedJson.posts.length, 2);
-  assert.equal(editedJson.posts[1].summary, 'Edited summary');
+  assert.equal(editedJson.posts.length, expectedMerged.length);
+  assert.equal(
+    editedJson.posts.find((p: { id: string }) => p.id === 'release-v1-0-8')?.summary,
+    'Edited summary'
+  );
 
   // Deleting the repo-seeded post suppresses it on subsequent reads.
   const deleted = (await handleApiRequest(
@@ -348,6 +354,6 @@ test('changelogs merge repo releases with KV posts, keep newest first, and honor
   const afterDel = await (await handleApiRequest(req('/api/content/changelogs'), e))!.json();
   assert.deepEqual(
     afterDel.posts.map((p: { version: string }) => p.version),
-    ['v1.0.9']
+    expectedMerged.filter((v) => v !== 'v1.0.8')
   );
 });

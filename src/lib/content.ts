@@ -193,6 +193,28 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-16',
+    version: 'v1.0.16',
+    category: 'Core',
+    publishedAt: '23 December 2026',
+    summary: 'Lowered the default reading interval to 0.01 s, sped up buff, debuff, flask, and charm tracking, kept tracking smooth on all PCs, and limited keyboard shortcuts to Path of Exile 2 and VaalAuras.',
+    body: [
+      '## Faster Tracking (0.01 s Default)',
+      '- Lowered the default reading interval from 0.02 s to 0.01 s so resource bars, globes, skill cooldowns, buffs, and debuffs react faster during combat while staying light on your PC.',
+      '- Players using the previous 0.02 s default are automatically updated to 0.01 s; custom intervals you chose yourself are kept untouched.',
+      '- Flasks and charms also update more frequently so charge and fill changes show up sooner.',
+      '## Buffs & Debuffs',
+      '- Buffs and debuffs now appear, update their timers and stacks, and clear noticeably faster while using less CPU.',
+      '## Smoother Performance on All PCs',
+      '- Improved smoothness on Windows PCs using fallback screen capture, and VaalAuras now automatically recovers faster screen capture after temporary display hiccups.',
+      '- PCs running on processor-only tracking stay responsive even when heavy screen effects make a number temporarily harder to read.',
+      '## Keyboard Shortcuts',
+      '- Keyboard shortcuts now only work while Path of Exile 2 or VaalAuras is focused. When you switch to Discord, your browser, or another app, VaalAuras stops holding those keys so typing symbols like !, @, #, $, or Y works normally everywhere else.',
+    ].join('\n'),
+    createdAt: '2026-12-23T14:35:00.000Z',
+    updatedAt: '2026-12-23T14:35:00.000Z',
+  },
+  {
     id: 'release-v1-0-15',
     version: 'v1.0.15',
     category: 'Core',

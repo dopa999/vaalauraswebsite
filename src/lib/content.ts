@@ -193,6 +193,24 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-17',
+    version: 'v1.0.17',
+    category: 'Core',
+    publishedAt: '23 December 2026',
+    summary: 'Lowered CPU and graphics usage during gameplay and while alt-tabbed, stopped repeated memory spikes after closing menus or hiding bars, and kept 0.01 s tracking responsive.',
+    body: [
+      '## Lower CPU & Graphics Usage',
+      '- Cut processor usage noticeably during gameplay and while standing idle in maps, towns, and hideouts — without slowing down 0.01 s tracking.',
+      '- Fixed an issue where opening and closing your inventory, map, or pause menu (or hiding unused resource bars like Mana) could trigger repeated background re-scans and temporary graphics memory spikes.',
+      '- Fixed an issue where buff and debuff tracking could stay stuck on a slower fallback capture mode after returning to the game.',
+      '## Lighter When Alt-Tabbed',
+      '- Greatly reduced background processor usage while you are tabbed out of Path of Exile 2 into another app like Discord or your browser.',
+      '- Smoothed out live overlay redraws so animations and glowing effects stay fluid while doing less work in the background.',
+    ].join('\n'),
+    createdAt: '2026-12-23T16:45:00.000Z',
+    updatedAt: '2026-12-23T16:45:00.000Z',
+  },
+  {
     id: 'release-v1-0-16',
     version: 'v1.0.16',
     category: 'Core',

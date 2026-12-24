@@ -193,6 +193,25 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-19',
+    version: 'v1.0.19',
+    category: 'Core',
+    publishedAt: '24 December 2026',
+    summary: 'Fixed minion buff icons and stack counts, repaired shifted skill bar calibration, stopped background scanning on hidden resource bars, and cleared Dynamic CD on switched skills.',
+    body: [
+      '## Minion Buffs & Stack Counts',
+      '- Fixed minion buff tracking so all active minion icons (such as Skeletal Warriors, Skeletal Snipers, and other minions) are detected reliably instead of only showing the first one.',
+      '- Added reading for the count badge beneath each minion icon so your live minion counts show up on the overlay.',
+      '## Skill Detection & Cooldowns',
+      '- Fixed skill bar calibration occasionally locking onto the border just above your keyboard skills (especially when starting in a town or hideout), which could cause skills to be missed or misidentified. Previously shifted skill positions now fix themselves automatically.',
+      '- Switching to a different skill or clearing an empty slot now also resets Dynamic CD on that slot, preventing leftover cooldown swipes on skills without a cooldown.',
+      '## Lighter Background Tracking',
+      '- Hidden resource bars (such as Spirit when turned off) are no longer scanned every frame during gameplay, cutting unnecessary background work.',
+    ].join('\n'),
+    createdAt: '2026-12-24T17:05:00.000Z',
+    updatedAt: '2026-12-24T17:05:00.000Z',
+  },
+  {
     id: 'release-v1-0-18',
     version: 'v1.0.18',
     category: 'Core',

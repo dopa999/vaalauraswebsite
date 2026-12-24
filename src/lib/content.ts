@@ -193,6 +193,25 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-20',
+    version: 'v1.0.20',
+    category: 'Core',
+    publishedAt: '24 December 2026',
+    summary: 'Added AMD ROCm support to the Windows installer with Recommended and Warning badges, added in-app CUDA and ROCm installation prompts, fixed Disciple of Varashta Djinn skill icons, and made buff and debuff number boxes transparent by default.',
+    body: [
+      '## AMD ROCm Support & In-App Engine Switching',
+      '- Added AMD ROCm to the Windows installer between NVIDIA CUDA and DirectML, with Recommended and Warning badges (hover over any warning to see why a mode is not supported on your PC).',
+      '- Switching to NVIDIA CUDA or AMD ROCm inside VaalAuras on a supported graphics card now offers to download and install that engine right inside the app while keeping all of your settings and layouts.',
+      '- Selecting AMD ROCm on Windows 10 or an unsupported AMD card (such as RX 6000 or older) now explains which AMD cards are supported (Windows 11 + Adrenalin 26.2.2+: Radeon RX 9000 / RX 7000 / PRO W7000 / PRO R9700 / Radeon 880M / 890M / 8040S–8060S) and automatically switches you to DirectML.',
+      '## Disciple of Varashta Skill Detection',
+      '- Updated the skill icons for Kelari\'s Deception, Kelari\'s Judgement, Ruzhan\'s Fury, Ruzhan\'s Gambit, Ruzhan\'s Reckoning, Navira\'s Fracturing, Navira\'s Oasis, and Navira\'s Well so VaalAuras recognizes and displays them properly on your skill bar.',
+      '## Buffs & Debuffs',
+      '- Buff and debuff number boxes now default to a transparent background for a cleaner overlay look.',
+    ].join('\n'),
+    createdAt: '2026-12-24T18:30:00.000Z',
+    updatedAt: '2026-12-24T18:30:00.000Z',
+  },
+  {
     id: 'release-v1-0-19',
     version: 'v1.0.19',
     category: 'Core',

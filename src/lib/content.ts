@@ -193,6 +193,24 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-0-18',
+    version: 'v1.0.18',
+    category: 'Core',
+    publishedAt: '24 December 2026',
+    summary: 'Skills now auto-update without popups when skill change alerts are off, live Recalibration refreshes skills cleanly, and gameplay uses even less processor and graphics power.',
+    body: [
+      '## Automatic Skill Switching',
+      '- When Auto-identify skills is turned on and Show skill change alerts is turned off, VaalAuras now automatically updates your skills (and clears empty slots) without popping up a prompt or needing extra clicks.',
+      '- Old saved cooldown timers are automatically cleared only on the slots that changed, while unchanged skills keep their timers.',
+      '- Running Recalibration while the overlay is active now refreshes your detected skills properly instead of staying stuck on a previously dismissed skill alert.',
+      '## Lighter Performance & Settings Polish',
+      '- Reduced graphics card and processor work further during gameplay by skipping repeat Life checks when nothing changed and reusing animated bar frames.',
+      '- Cleaned up the Updates section in settings by removing an outdated note.',
+    ].join('\n'),
+    createdAt: '2026-12-24T15:25:00.000Z',
+    updatedAt: '2026-12-24T15:25:00.000Z',
+  },
+  {
     id: 'release-v1-0-17',
     version: 'v1.0.17',
     category: 'Core',

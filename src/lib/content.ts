@@ -193,6 +193,25 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-1-5',
+    version: 'v1.1.5',
+    category: 'Core',
+    publishedAt: '25 December 2026',
+    summary: 'Fixed false Near-Death recaps caused by split-second Life or Energy Shield misreads, lowered the Near-Death drop setting down to 10% (default 25%), and upgraded Death Recap replays up to 60 FPS (default 30 FPS) and up to 10 seconds with smoother full-speed playback.',
+    body: [
+      '## Near-Death Detection',
+      '- Fixed false Near-Death recaps triggered by brief split-second Life or Energy Shield misreads that corrected themselves before even appearing on the overlay.',
+      '- Brief upward number glitches, temporary Energy Shield resets, and losing overflow Life back down to 100% no longer save false Near-Death bookmarks.',
+      '- Lowered the minimum Near-Death drop threshold to 10% and set the default to 25% so you can tune it more closely to your build.',
+      '## Smoother & Longer Replays',
+      '- Raised Death Recap replay frame rates up to 60 FPS with a smoother 30 FPS default.',
+      '- Replay length can be set up to 10 seconds in Setup -> Death Recap & Replay.',
+      '- Improved replay playback pacing so 30 FPS and 60 FPS clips play back smoothly at full speed.',
+    ].join('\n'),
+    createdAt: '2026-12-25T23:00:00.000Z',
+    updatedAt: '2026-12-25T23:00:00.000Z',
+  },
+  {
     id: 'release-v1-1-4',
     version: 'v1.1.4',
     category: 'Core',

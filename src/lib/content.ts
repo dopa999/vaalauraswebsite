@@ -193,6 +193,25 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-1-4',
+    version: 'v1.1.4',
+    category: 'Core',
+    publishedAt: '25 December 2026',
+    summary: 'Fixed the Windows system tray icon, prevented opening multiple copies of VaalAuras (restoring the running window from the tray instead), enabled Dynamic Combat Fade by default, and themed Death Recap menus and dialogs.',
+    body: [
+      '## System Tray & Single Window',
+      '- VaalAuras now shows its proper themed logo in the Windows system tray instead of the generic blank window icon.',
+      '- Only one copy of VaalAuras can run at a time: launching VaalAuras while it is already open or minimized to the system tray restores and focuses your existing window instead of opening a second copy.',
+      '## Dynamic Combat Fade',
+      '- Dynamic Combat Fade (dimming to 45% opacity out of combat after 3 seconds) is now turned on by default for new installs.',
+      '## Death Recap Polish',
+      '- Menus, dropdown lists, scrollbars, Clear Death Recaps, and export prompts in Death Recap now match your chosen app theme.',
+      '- Shortened the damage chart title in Build Analytics.',
+    ].join('\n'),
+    createdAt: '2026-12-25T22:00:00.000Z',
+    updatedAt: '2026-12-25T22:00:00.000Z',
+  },
+  {
     id: 'release-v1-1-3',
     version: 'v1.1.3',
     category: 'Core',

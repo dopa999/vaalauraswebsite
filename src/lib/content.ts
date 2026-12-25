@@ -193,6 +193,20 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-1-1',
+    version: 'v1.1.1',
+    category: 'Core',
+    publishedAt: '25 December 2026',
+    summary: 'Automatically hides the in-game overlay when you die or while the Death Recap & Replay window is open so bars and skills never cover your death screen or replay.',
+    body: [
+      '## Overlay & Death Recap Polish',
+      '- Automatically hides the in-game overlay (resource bars, skills, buffs, debuffs, flasks, and charms) when you die so it never covers Path of Exile 2\'s death screen or Death Summary, then brings it right back once you resurrect.',
+      '- Keeps the overlay hidden while the VaalAuras Death Recap & Replay window is open so it never sits on top of your replay or timeline.',
+    ].join('\n'),
+    createdAt: '2026-12-25T10:50:00.000Z',
+    updatedAt: '2026-12-25T10:50:00.000Z',
+  },
+  {
     id: 'release-v1-1-0',
     version: 'v1.1.0',
     category: 'Major',

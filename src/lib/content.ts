@@ -197,8 +197,12 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     version: 'v1.1.3',
     category: 'Core',
     publishedAt: '25 December 2026',
-    summary: 'Empty skill slots now auto-hide on the live overlay and pop back in when assigned, Dynamic Combat Fade no longer gets stuck at 100% from static buffs, permanent map curses, or reserved resources, and dual-monitor startup detection is much more reliable.',
+    summary: 'Empty skill slots now auto-hide on the live overlay and pop back in when assigned, Dynamic Combat Fade no longer gets stuck at 100% from static buffs, permanent map curses, or reserved resources, dual-monitor startup detection is much more reliable, and Death Recap menus and prompts match your theme.',
     body: [
+      '## Death Recap',
+      '- Menus, dropdown lists, and scrollbars in Death Recap now follow the theme you chose.',
+      '- Clear Death Recaps and the export messages now use the same themed window as the rest of the app.',
+      '- The damage chart title in Build Analytics is shorter.',
       '## Skills & Overlay',
       '- Skill slots with no ability assigned now automatically hide on the live overlay instead of showing an empty placeholder box, and automatically reappear as soon as you bind an ability in-game or pick one in VaalAuras.',
       '- Empty slots stay visible in Sample preview, Test Overlay, and Unlock Layout so you can still position them.',
@@ -211,7 +215,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Added an automatic startup capture fallback so gameplay detection still starts cleanly if Windows returns a blank frame.',
     ].join('\n'),
     createdAt: '2026-12-25T19:00:00.000Z',
-    updatedAt: '2026-12-25T19:00:00.000Z',
+    updatedAt: '2026-12-25T21:15:00.000Z',
   },
   {
     id: 'release-v1-1-2',

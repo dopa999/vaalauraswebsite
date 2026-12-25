@@ -193,6 +193,27 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-1-3',
+    version: 'v1.1.3',
+    category: 'Core',
+    publishedAt: '25 December 2026',
+    summary: 'Empty skill slots now auto-hide on the live overlay and pop back in when assigned, Dynamic Combat Fade no longer gets stuck at 100% from static buffs, permanent map curses, or reserved resources, and dual-monitor startup detection is much more reliable.',
+    body: [
+      '## Skills & Overlay',
+      '- Skill slots with no ability assigned now automatically hide on the live overlay instead of showing an empty placeholder box, and automatically reappear as soon as you bind an ability in-game or pick one in VaalAuras.',
+      '- Empty slots stay visible in Sample preview, Test Overlay, and Unlock Layout so you can still position them.',
+      '- When Show overlay in hideouts & towns is turned on, binding a skill to an empty slot in your hideout is now picked up right away.',
+      '## Dynamic Combat Fade',
+      '- Static buffs, permanent map curses or zone debuffs, and steady reserved Life or Mana no longer hold the overlay at 100% opacity while you are idle out of combat.',
+      '- Taking damage (including on overflowed Life), spending Mana, active cooldowns, or low resources still snap the overlay right back to full brightness.',
+      '## Multi-Monitor & Startup Fixes',
+      '- Fixed dual same-resolution monitor setups attaching to the wrong screen during startup, and added a clear notice in Setup when Path of Exile 2 is open on a different monitor than the one currently selected.',
+      '- Added an automatic startup capture fallback so gameplay detection still starts cleanly if Windows returns a blank frame.',
+    ].join('\n'),
+    createdAt: '2026-12-25T19:00:00.000Z',
+    updatedAt: '2026-12-25T19:00:00.000Z',
+  },
+  {
     id: 'release-v1-1-2',
     version: 'v1.1.2',
     category: 'Core',

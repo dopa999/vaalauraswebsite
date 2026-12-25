@@ -193,6 +193,23 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-1-2',
+    version: 'v1.1.2',
+    category: 'Core',
+    publishedAt: '25 December 2026',
+    summary: 'Added a hideout button in towns and safe areas, and overlay timers now stop when that buff or debuff stops in game.',
+    body: [
+      '## Hideout Button',
+      '- A round hideout button now appears in towns, the Well of Souls, the Trial of Sekhemas, the Trial of Chaos, and Ziggurat Refuge.',
+      '- Click it to go to your hideout.',
+      '## Buff and Debuff Timers',
+      '- If a buff or debuff timer stops moving in game, the matching number and swipe on the overlay stop too.',
+      '- Other buffs and debuffs keep counting.',
+    ].join('\n'),
+    createdAt: '2026-12-25T18:30:00.000Z',
+    updatedAt: '2026-12-25T18:30:00.000Z',
+  },
+  {
     id: 'release-v1-1-1',
     version: 'v1.1.1',
     category: 'Core',

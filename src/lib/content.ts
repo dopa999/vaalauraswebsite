@@ -193,6 +193,25 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-1-6',
+    version: 'v1.1.6',
+    category: 'Core',
+    publishedAt: '27 December 2026',
+    summary: 'Renamed Setup to Settings, moved Keybinds directly into the Settings tab (removing the top Hotkeys button next to Death Recap), added Minimize to taskbar / tray and Auto-save logs on exit with a folder picker, and added the Headhunter buff icon.',
+    body: [
+      '## Settings & Keybinds',
+      '- Renamed the Setup tab and button to Settings so all options live in one clear place.',
+      '- Moved Keybinds directly into the Settings tab and removed the separate Hotkeys button from the top bar next to Death Recap.',
+      '## App Behavior & Auto-Save Logs',
+      '- Added clear Minimize to taskbar and Minimize to tray choices under Settings -> App Behavior.',
+      '- Added Auto-save logs on exit (skip pop-up) along with a folder picker so closing VaalAuras saves your session log automatically without asking every time.',
+      '## Buffs',
+      '- Added the Headhunter buff and its icon so stolen rare-monster modifiers can be tracked for their 60-second duration.',
+    ].join('\n'),
+    createdAt: '2026-12-27T10:40:00.000Z',
+    updatedAt: '2026-12-27T10:40:00.000Z',
+  },
+  {
     id: 'release-v1-1-5',
     version: 'v1.1.5',
     category: 'Core',

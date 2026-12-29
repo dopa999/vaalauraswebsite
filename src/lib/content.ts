@@ -197,7 +197,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     version: 'v1.1.8',
     category: 'Core',
     publishedAt: '29 December 2026',
-    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Edit Mode no longer shows resource numbers under the layout, so the layout fills that space. Extra helper captions are gone. Text boxes stay on your theme, including when they are turned off. Death Recap defense notes now show icons beside skill, buff, and debuff names. The attacker hover tip is gone, and long dashes are now normal hyphens.',
+    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Edit Mode no longer shows resource numbers under the layout, so the layout fills that space. Extra helper captions are gone. Text boxes stay on your theme, including when they are turned off. Death Recap defense notes now show icons beside skill, buff, and debuff names. The attacker hover tip is gone, and long dashes are now normal hyphens. The hit list and defense notes scroll. Hovering the resource timeline shows the hit size or the debuff name. DoT / Bleedout is only used when a damage-over-time effect was on you and the death was not a series of hits.',
     body: [
       '## Stability & Fresh Installs',
       '- Fixed a startup crash on brand-new installs and when loading starter layouts.',
@@ -219,9 +219,12 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Removed the tip about hovering an attacker slice to record a monster name.',
       '- The resource timeline title no longer includes the click or drag hint.',
       '- Long dashes in the app are now normal hyphens.',
+      '- The hit list and the defense notes scroll when they are longer than the panel.',
+      '- Hovering a hit on the resource timeline shows how big it was. Hovering a debuff shows which one it is.',
+      '- A death is labeled DoT / Bleedout only when a bleed, poison, or other damage-over-time effect was on you and the life loss was not a series of separate hits.',
     ].join('\n'),
     createdAt: '2026-12-29T08:25:00.000Z',
-    updatedAt: '2026-12-29T22:30:00.000Z',
+    updatedAt: '2026-12-29T23:15:00.000Z',
   },
   {
     id: 'release-v1-1-7',

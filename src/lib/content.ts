@@ -193,6 +193,32 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-1-9',
+    version: 'v1.1.9',
+    category: 'Core',
+    publishedAt: '29 December 2026',
+    summary: 'Added Weapon Set Dependency for buffs (on by default for Blood Harvest), added live Life, Energy Shield, Ward, and debuff icons directly onto Death Recap replays with interactive timeline hover details, polished themes across disabled controls and Edit Mode, and significantly reduced startup memory usage and combat overhead.',
+    body: [
+      '## Weapon Set Buff Tracking',
+      '- Added a Weapon Set Dependency switch for buffs (enabled by default for Blood Harvest) so buffs that leave the game buff bar during a weapon swap stay on your overlay and in Death Recap until their timer runs out.',
+      '## Death Recap & Replays',
+      '- Added live Life, Energy Shield, and Ward bars and active debuff icons directly onto the replay video (automatically hiding a 1/1 Chaos Inoculation Life bar).',
+      '- Added hover details on the Timeline graph so you can inspect individual hits and debuffs right on the timeline.',
+      '- Added skill, buff, and debuff icons beside names throughout Death Recap, made the window taller by default (while still fitting smaller screens), and added scrolling for long defense lists.',
+      '- Improved death summary labels so DoT / Bleedout only appears when a real damage-over-time effect was active instead of a fast burst of hits.',
+      '- Removed cluttering helper hints in Death Recap for a cleaner layout.',
+      '## Theme & Layout Polish',
+      '- Turned-off settings boxes, dropdowns, and every text field now stay matched to your chosen app theme.',
+      '- Removed the extra resource strip and helper captions in Edit Mode for a cleaner view when arranging your overlay.',
+      '## Performance & Reliability',
+      '- Significantly reduced startup memory usage and sped up launching VaalAuras.',
+      '- Lowered background CPU work while recording Death Recap replays and tracking buffs and debuffs in heavy combat.',
+      '- Improved shutdown cleanup so VaalAuras closes cleanly every time.',
+    ].join('\n'),
+    createdAt: '2026-12-29T17:57:00.000Z',
+    updatedAt: '2026-12-29T17:57:00.000Z',
+  },
+  {
     id: 'release-v1-1-8',
     version: 'v1.1.8',
     category: 'Core',

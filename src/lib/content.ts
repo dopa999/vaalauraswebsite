@@ -197,7 +197,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     version: 'v1.1.8',
     category: 'Core',
     publishedAt: '29 December 2026',
-    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Edit Mode no longer shows resource numbers under the layout, so the layout fills that space. Extra helper captions are gone. Text boxes stay on your theme, including when they are turned off.',
+    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Edit Mode no longer shows resource numbers under the layout, so the layout fills that space. Extra helper captions are gone. Text boxes stay on your theme, including when they are turned off. Death Recap defense notes now show icons beside skill, buff, and debuff names.',
     body: [
       '## Stability & Fresh Installs',
       '- Fixed a startup crash on brand-new installs and when loading starter layouts.',
@@ -213,9 +213,11 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Removed extra helper captions, including the watched boss debuff note and the tips on sounds, keybinds, exerted counters, and layout sharing.',
       '## Settings',
       '- Text boxes stay on your theme, including number boxes that are turned off such as a sound cooldown, a buff threshold, and stack bar size.',
+      '## Death Recap',
+      '- Defense notes now show the icon beside each skill, buff, and debuff name.',
     ].join('\n'),
     createdAt: '2026-12-29T08:25:00.000Z',
-    updatedAt: '2026-12-29T21:30:00.000Z',
+    updatedAt: '2026-12-29T22:00:00.000Z',
   },
   {
     id: 'release-v1-1-7',

@@ -1786,7 +1786,7 @@
         try {
           f.iconUrl = await readUploadedIcon(upload.files[0]);
           // Keep the large base64 out of the text input to avoid slow editing and accidental changes.
-          iconUrl.value = '(uploaded image — saved when you save the page)';
+          iconUrl.value = '(uploaded image - saved when you save the page)';
           iconUrl.readOnly = true;
           status.textContent = 'Icon ready. Save the page to publish it.';
           updatePreview();
@@ -1807,7 +1807,7 @@
         show(customArea, select.value === 'custom');
         if (select.value === 'custom') {
           iconUrl.readOnly = /^data:image\//.test(f.iconUrl || '');
-          if (iconUrl.readOnly) iconUrl.value = '(uploaded image — saved when you save the page)';
+          if (iconUrl.readOnly) iconUrl.value = '(uploaded image - saved when you save the page)';
           else iconUrl.value = f.iconUrl || '';
           updatePreview();
         }

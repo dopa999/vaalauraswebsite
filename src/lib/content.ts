@@ -193,6 +193,25 @@ export function validateGuideInput(
 
 export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
   {
+    id: 'release-v1-1-8',
+    version: 'v1.1.8',
+    category: 'Core',
+    publishedAt: '29 December 2026',
+    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, and Corrupted Blood Life tracking and clipped resource reads.',
+    body: [
+      '## Stability & Fresh Installs',
+      '- Fixed a startup crash on brand-new installs and when loading starter layouts.',
+      '- Fixed an overlay crash that could happen when showing a hotkey notification on screen.',
+      '- Fixed Windows taskbar pinning and right-click menus so VaalAuras appears under its own name and icon instead of Python.',
+      '## Resource & Corrupted Blood Tracking',
+      '- Fixed Life numbers getting stuck or cut off when gaining or losing Corrupted Blood, including on Life-only builds without Energy Shield.',
+      '- Prevented brief cut-off resource reads (such as clipped maximum values) from showing up on your bars.',
+      '- Fixed skill calibration messages so they only count skills that were actually recognized.',
+    ].join('\n'),
+    createdAt: '2026-12-29T08:25:00.000Z',
+    updatedAt: '2026-12-29T08:25:00.000Z',
+  },
+  {
     id: 'release-v1-1-7',
     version: 'v1.1.7',
     category: 'Core',

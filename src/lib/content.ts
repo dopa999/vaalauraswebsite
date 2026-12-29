@@ -197,7 +197,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     version: 'v1.1.8',
     category: 'Core',
     publishedAt: '29 December 2026',
-    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Edit Mode no longer shows resource numbers under the layout, so the layout fills that space. Extra helper captions are gone. Text boxes stay on your theme, including when they are turned off. Death Recap defense notes now show icons beside skill, buff, and debuff names. The attacker hover tip is gone, and long dashes are now normal hyphens. The hit list and defense notes scroll. Hovering the resource timeline shows the hit size or the debuff name. DoT / Bleedout is only used when a damage-over-time effect was on you and the death was not a series of hits. The Death Recap window opens taller, and debuff icons show on the replay while they are on you. The replay shows Life just above the debuff icons, plus Energy Shield and Ward when you have them. A Life bar that stays at 1/1 for the whole replay is hidden. The resource graph is titled Timeline.',
+    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Edit Mode no longer shows resource numbers under the layout, so the layout fills that space. Extra helper captions are gone. Text boxes stay on your theme, including when they are turned off. Death Recap defense notes now show icons beside skill, buff, and debuff names. The attacker hover tip is gone, and long dashes are now normal hyphens. The hit list and defense notes scroll. Hovering the resource timeline shows the hit size or the debuff name. DoT / Bleedout is only used when a damage-over-time effect was on you and the death was not a series of hits. The Death Recap window opens taller, and debuff icons show on the replay while they are on you. The replay shows Life just above the debuff icons, plus Energy Shield and Ward when you have them. A Life bar that stays at 1/1 for the whole replay is hidden. The resource graph is titled Timeline. Buff rules have a Weapon Set Dependency switch. Blood Harvest uses it by default. When it is on, a buff that leaves the bar before its timer ends stays on the overlay for the rest of that duration.',
     body: [
       '## Stability & Fresh Installs',
       '- Fixed a startup crash on brand-new installs and when loading starter layouts.',
@@ -213,6 +213,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Removed extra helper captions, including the watched boss debuff note and the tips on sounds, keybinds, exerted counters, and layout sharing.',
       '## Settings',
       '- Text boxes stay on your theme, including number boxes that are turned off such as a sound cooldown, a buff threshold, and stack bar size.',
+      '- Buff rules have a Weapon Set Dependency switch. Turn it on when a buff drops off the bar because you swapped weapons. Blood Harvest has this on by default. If that buff was on you and then disappears before its timer ends, it stays on the overlay until the full duration runs out.',
       '## Death Recap',
       '- Defense notes now show the icon beside each skill, buff, and debuff name.',
       '- The defense note heading now reads Buffs, Debuffs, Flasks, Charms, Skills.',
@@ -228,7 +229,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- The resource graph is titled Timeline.',
     ].join('\n'),
     createdAt: '2026-12-29T08:25:00.000Z',
-    updatedAt: '2026-12-29T13:40:00.000Z',
+    updatedAt: '2026-12-29T15:17:00.000Z',
   },
   {
     id: 'release-v1-1-7',

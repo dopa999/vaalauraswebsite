@@ -197,7 +197,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     version: 'v1.1.8',
     category: 'Core',
     publishedAt: '29 December 2026',
-    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking.',
+    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Turned-off number boxes in settings now stay on your theme.',
     body: [
       '## Stability & Fresh Installs',
       '- Fixed a startup crash on brand-new installs and when loading starter layouts.',
@@ -208,9 +208,11 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- Fixed Life numbers getting stuck or cut off when gaining or losing Corrupted Blood, including on Life-only builds without Energy Shield.',
       '- Prevented brief cut-off resource reads (such as clipped maximum values) from showing up on your bars.',
       '- Fixed skill calibration messages so they only count skills that were actually recognized.',
+      '## Settings',
+      '- Number boxes that are turned off, such as a sound cooldown, a buff threshold, and stack bar size, now keep your theme colors instead of turning white.',
     ].join('\n'),
     createdAt: '2026-12-29T08:25:00.000Z',
-    updatedAt: '2026-12-29T09:02:00.000Z',
+    updatedAt: '2026-12-29T20:10:00.000Z',
   },
   {
     id: 'release-v1-1-7',

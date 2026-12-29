@@ -224,7 +224,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- A death is labeled DoT / Bleedout only when a bleed, poison, or other damage-over-time effect was on you and the life loss was not a series of separate hits.',
     ].join('\n'),
     createdAt: '2026-12-29T08:25:00.000Z',
-    updatedAt: '2026-12-29T23:15:00.000Z',
+    updatedAt: '2026-12-29T12:53:00.000Z',
   },
   {
     id: 'release-v1-1-7',

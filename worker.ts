@@ -483,14 +483,23 @@ async function loadChangelogs(env: WorkerEnv): Promise<ChangelogPost[]> {
     loadStoredChangelogs(env),
     loadDeletedChangelogIds(env),
   ]);
-  const seenIds = new Set(kvPosts.map((p) => p.id));
-  const seenVersions = new Set(kvPosts.map((p) => normalizeChangelogVersion(p.version)).filter(Boolean));
   const merged = [...kvPosts];
   for (const seed of DEFAULT_CHANGELOG_POSTS) {
-    if (deleted.has(seed.id) || seenIds.has(seed.id)) continue;
+    if (deleted.has(seed.id)) continue;
     const normVer = normalizeChangelogVersion(seed.version);
-    if (normVer && seenVersions.has(normVer)) continue;
-    merged.push(seed);
+    let idx = merged.findIndex((post) => post.id === seed.id);
+    if (idx === -1 && normVer) {
+      idx = merged.findIndex((post) => normalizeChangelogVersion(post.version) === normVer);
+    }
+    if (idx === -1) {
+      merged.push(seed);
+      continue;
+    }
+    // A saved copy with the same id hides the repo note. Use the repo note when it is newer.
+    const current = merged[idx];
+    if (String(seed.updatedAt || '') > String(current.updatedAt || '')) {
+      merged[idx] = seed;
+    }
   }
   merged.sort(compareChangelogOrder);
   return merged;

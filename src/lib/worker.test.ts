@@ -304,6 +304,19 @@ test('changelogs merge repo releases with KV posts, keep newest first, and honor
   const seededVersions = DEFAULT_CHANGELOG_POSTS.map((p) => p.version);
   const expectedMerged = [...seededVersions.filter((v) => v !== 'v1.0.8'), 'v1.0.9', 'v1.0.8'];
 
+  // An older saved copy of the current release does not hide a newer repo note.
+  const current = DEFAULT_CHANGELOG_POSTS[0];
+  await e.CONTENT_KV.put(
+    'content:changelogs:v1',
+    JSON.stringify([{ ...current, summary: 'Old saved copy', updatedAt: '2020-01-01T00:00:00.000Z' }])
+  );
+  const refreshed = await (await handleApiRequest(req('/api/content/changelogs'), e))!.json();
+  assert.equal(
+    refreshed.posts.find((p: { id: string }) => p.id === current.id)?.summary,
+    current.summary
+  );
+  await e.CONTENT_KV.put('content:changelogs:v1', JSON.stringify([]));
+
   // Publish v1.0.9 via KV; repo releases should remain visible around it in version order.
   const created = (await handleApiRequest(
     req('/api/content/changelogs', {

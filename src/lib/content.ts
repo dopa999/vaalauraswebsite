@@ -197,7 +197,7 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
     version: 'v1.1.8',
     category: 'Core',
     publishedAt: '29 December 2026',
-    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Edit Mode no longer shows resource numbers under the layout, so the layout fills that space. Extra helper captions are gone. Text boxes stay on your theme, including when they are turned off. Death Recap defense notes now show icons beside skill, buff, and debuff names. The attacker hover tip is gone, and long dashes are now normal hyphens. The hit list and defense notes scroll. Hovering the resource timeline shows the hit size or the debuff name. DoT / Bleedout is only used when a damage-over-time effect was on you and the death was not a series of hits. The Death Recap window opens taller, and debuff icons show on the replay while they are on you. The replay also shows a life bar just above those icons.',
+    summary: 'Fixed a fresh-install startup crash, an overlay hotkey notification crash, Windows taskbar identity, updating while VaalAuras is open, and Corrupted Blood Life tracking. Edit Mode no longer shows resource numbers under the layout, so the layout fills that space. Extra helper captions are gone. Text boxes stay on your theme, including when they are turned off. Death Recap defense notes now show icons beside skill, buff, and debuff names. The attacker hover tip is gone, and long dashes are now normal hyphens. The hit list and defense notes scroll. Hovering the resource timeline shows the hit size or the debuff name. DoT / Bleedout is only used when a damage-over-time effect was on you and the death was not a series of hits. The Death Recap window opens taller, and debuff icons show on the replay while they are on you. The replay shows Life just above the debuff icons, plus Energy Shield and Ward when you have them. A Life bar that stays at 1/1 for the whole replay is hidden. The resource graph is titled Timeline.',
     body: [
       '## Stability & Fresh Installs',
       '- Fixed a startup crash on brand-new installs and when loading starter layouts.',
@@ -224,10 +224,11 @@ export const DEFAULT_CHANGELOG_POSTS: ChangelogPost[] = [
       '- A death is labeled DoT / Bleedout only when a bleed, poison, or other damage-over-time effect was on you and the life loss was not a series of separate hits.',
       '- The Death Recap window opens taller.',
       '- Debuff icons show along the bottom of the replay while those debuffs are on you.',
-      '- The replay shows a life bar just above the debuff icons.',
+      '- The replay shows Life just above the debuff icons, plus Energy Shield and Ward when you have them. A Life bar that stays at 1/1 for the whole replay is hidden.',
+      '- The resource graph is titled Timeline.',
     ].join('\n'),
     createdAt: '2026-12-29T08:25:00.000Z',
-    updatedAt: '2026-12-29T13:35:00.000Z',
+    updatedAt: '2026-12-29T13:40:00.000Z',
   },
   {
     id: 'release-v1-1-7',
